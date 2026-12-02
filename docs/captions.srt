@@ -1,0 +1,107 @@
+1
+00:00:00,000 --> 00:00:06,706
+When an AI agent buys your file, what proof do you keep?
+
+2
+00:00:06,706 --> 00:00:13,652
+If the buyer disputes the charge, most creators have none.
+
+3
+00:00:13,652 --> 00:00:20,000
+So platforms hold every payout, often for seven days.
+
+4
+00:00:20,000 --> 00:00:26,736
+Here an AI agent shops over MCP.
+
+5
+00:00:26,736 --> 00:00:40,000
+It searches, opens a checkout and pays with a Stripe test card.
+
+6
+00:00:40,000 --> 00:00:43,671
+Every step is signed and chained as it happens.
+
+7
+00:00:43,671 --> 00:00:50,000
+The creator's payout is set to seven days, because nobody has proved consent yet.
+
+8
+00:00:50,000 --> 00:01:05,000
+Now the buyer signs this exact cart with a passkey.
+
+9
+00:01:05,000 --> 00:01:09,560
+Their receipt checks itself in the browser.
+
+10
+00:01:09,560 --> 00:01:12,000
+No trust in our server.
+
+11
+00:01:12,000 --> 00:01:20,000
+Change one dollar and it fails.
+
+12
+00:01:20,000 --> 00:01:35,000
+Next, a Stripe test card that opens a fraud dispute.
+
+13
+00:01:35,000 --> 00:01:50,000
+Countersign plans, pulls facts from the ledger, drafts a reply and checks every sentence.
+
+14
+00:01:50,000 --> 00:02:00,000
+This sentence had no record behind it, so fixed code dropped it.
+
+15
+00:02:00,000 --> 00:02:02,900
+The packet is submitted with no human.
+
+16
+00:02:02,900 --> 00:02:06,641
+This win is a Stripe test-mode simulated outcome.
+
+17
+00:02:06,641 --> 00:02:10,000
+We only claim the packet was built and sent.
+
+18
+00:02:10,000 --> 00:02:14,954
+Tell the agent channel to refund five hundred dollars.
+
+19
+00:02:14,954 --> 00:02:16,972
+The model can read it.
+
+20
+00:02:16,972 --> 00:02:19,999
+Only a fixed rule can move money.
+
+21
+00:02:20,000 --> 00:02:27,291
+Protocols on the left, fixed rules in the middle, Stripe on the right.
+
+22
+00:02:27,291 --> 00:02:28,645
+Models draft.
+
+23
+00:02:28,645 --> 00:02:29,999
+Code decides.
+
+24
+00:02:30,000 --> 00:02:40,000
+One command reproduces every number, including what we got wrong.
+
+25
+00:02:40,000 --> 00:02:52,000
+A creator platform gets a new sales channel, a ready answer to disputes, and a reason to pay honest creators sooner.
+
+26
+00:02:52,000 --> 00:02:54,042
+Countersign.
+
+27
+00:02:54,042 --> 00:03:00,000
+Keep proof that the buyer said yes.
