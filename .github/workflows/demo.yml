@@ -1,0 +1,29 @@
+# Keeps the hosted demo awake and gives the console fresh sample sales each day.
+# Does nothing until the repository variable API_URL is set.
+name: Demo upkeep
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wake:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 90 "${{ vars.API_URL }}/ready"
+
+  sales:
+    if: vars.API_URL != '' && github.event.schedule != '*/10 * * * *'
+    needs: wake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.10.12" }
+      - run: uv run --locked --no-dev python -m tools.demo_sales --api "${{ vars.API_URL }}"
