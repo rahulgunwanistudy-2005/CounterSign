@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     # Name of the header our host sets to the real client address. Empty means no proxy.
     client_ip_header: str = ""
     demo_orders_per_day: int = 300
+    agent_calls_per_minute: int = 300
     dispute_buffer_hours: int = 24
     # Stripe test mode decides a dispute from this magic text. It is a simulation, and every
     # surface that shows the result says so.

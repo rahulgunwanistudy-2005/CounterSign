@@ -16,7 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from apps.api.idempotency import IdempotencyError
-from apps.api.limits import ProofOfWork, RateLimiter
+from apps.api.limits import ProofOfWork, RateLimiter, wait_for
 from apps.api.mcp_server import build_mcp, mount_path
 from apps.api.routers import acp, buyer, console, demo, public, shop, system
 from apps.worker.main import run_worker
@@ -39,6 +39,7 @@ SECURITY_HEADERS = {
     "Cross-Origin-Resource-Policy": "cross-origin",
 }
 TRACED = ("/acp", "/mcp", "/v1/checkouts", "/v1/buyer", "/v1/agent-requests", "/webhooks")
+AGENT_PATHS = ("/acp", "/mcp")
 _ERRORS = (SQLAlchemyError, OSError, TimeoutError, StripeTransient)
 
 
@@ -105,6 +106,14 @@ async def _guard(request: Request, call_next: Callable[[Request], Awaitable[Resp
         response: Response = JSONResponse({"detail": "Send a Content-Length header"}, 411)
     elif not size.isdigit() or int(size) > MAX_BODY:
         response = JSONResponse({"detail": "The request is too large"}, 413)
+    elif request.url.path.startswith(AGENT_PATHS) and (wait := _agent_wait(request)):
+        message = "Too many requests. Try again soon."
+        body = (
+            acp.error_body(429, "rate_limited", message)
+            if _is_acp(request)
+            else {"detail": message}
+        )
+        response = JSONResponse(body, 429, {"Retry-After": str(wait)})
     elif request.method == "POST" and request.url.path.startswith(TRACED):
         route = "/".join(request.url.path.split("/")[:3])
         with tracer.start_as_current_span(
@@ -117,6 +126,11 @@ async def _guard(request: Request, call_next: Callable[[Request], Awaitable[Resp
     response.headers.update(SECURITY_HEADERS)
     response.headers["Request-Id"] = request_id
     return response
+
+
+def _agent_wait(request: Request) -> int:
+    app: App = request.app.state.countersign
+    return wait_for(request, "agent", per_minute=app.settings.agent_calls_per_minute)
 
 
 def _is_acp(request: Request) -> bool:

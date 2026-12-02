@@ -15,8 +15,8 @@ from apps.api.mcp_server import build_mcp
 from packages.application import tokens
 from packages.ledger.receipt import verify_receipt
 from packages.protocols import acp_models as acp
-from tests.conftest import World, with_settings
 from tests.support.authenticator import SoftAuthenticator
+from tests.support.world import World, with_settings
 from tools.stripe_simulator.server import sign
 
 pytestmark = pytest.mark.integration
@@ -270,6 +270,14 @@ async def test_security_headers_size_limit_and_cors(http: httpx.AsyncClient) -> 
 
 async def test_readiness_reports_the_queue(http: httpx.AsyncClient) -> None:
     assert (await http.get("/ready")).json()["status"] == "ready"
+
+
+async def test_agent_calls_are_limited_in_the_protocol_error_shape(world: World) -> None:
+    async with client_for(with_settings(world, agent_calls_per_minute=2)) as http:
+        replies = [await http.get("/acp/checkout_sessions/cs_x", headers=ACP) for _ in range(3)]
+    assert [reply.status_code for reply in replies] == [404, 404, 429]
+    acp.Error.model_validate(replies[-1].json())
+    assert int(replies[-1].headers["retry-after"]) > 0
 
 
 async def test_rate_limits_answer_429(http: httpx.AsyncClient) -> None:

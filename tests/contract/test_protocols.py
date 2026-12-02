@@ -25,7 +25,7 @@ from packages.application.app import build_app
 from packages.protocols import ucp
 from packages.settings import Settings
 from packages.storage.database import build_engine, build_sessions
-from tests.conftest import TEST_DATABASE
+from tests.support.world import TEST_DATABASE
 
 pytestmark = pytest.mark.contract
 SPECS = Path("packages/protocols/specs")
@@ -40,7 +40,12 @@ schema = schemathesis.openapi.from_path(ACP_FILE)
 
 @pytest.fixture(scope="module")
 def live_api() -> Iterator[str]:
-    settings = Settings(_env_file=None, environment="test", DATABASE_URL=TEST_DATABASE)
+    settings = Settings(
+        _env_file=None,
+        environment="test",
+        DATABASE_URL=TEST_DATABASE,
+        agent_calls_per_minute=100_000,
+    )
     asyncio.run(_seed())
     app = build_app(settings, build_sessions(build_engine(TEST_DATABASE)))
     with socket.socket() as probe:

@@ -11,6 +11,7 @@ from sqlalchemy import or_, select
 from starlette.applications import Starlette
 
 from apps.api.deps import agent_for_key
+from apps.api.limits import spend_daily
 from packages.application import checkout, refunds, tokens, views
 from packages.application.app import App
 from packages.domain.money import format_amount
@@ -21,6 +22,7 @@ INSTRUCTIONS = (
     "Search, create a checkout with the buyer's email, then complete it with a Stripe test "
     "payment method. The buyer gets the file and a confirmation link by email."
 )
+UNVERIFIED = "Unverified agent"
 _EMAIL = TypeAdapter(EmailStr)
 
 
@@ -75,7 +77,7 @@ def build_mcp(app: App) -> MCPServer[Any]:
     def caller(context: Context[Any, Any]) -> checkout.Caller:
         headers = context.headers or {}
         agent = agent_for_key(app, headers.get("authorization"))
-        return checkout.Caller("mcp", agent or "Unverified agent")
+        return checkout.Caller("mcp", agent or UNVERIFIED)
 
     @server.tool()
     async def search_products(query: str = "") -> list[ProductResult]:
@@ -135,10 +137,17 @@ def build_mcp(app: App) -> MCPServer[Any]:
     ) -> OrderResult:
         """Pay with a Stripe test method such as pm_card_visa. An AP2 Checkout Mandate that
         covers this cart is recorded as strong buyer consent."""
+        buyer_agent = caller(context)
+        if (
+            app.settings.demo_mode
+            and buyer_agent.agent_name == UNVERIFIED
+            and not await spend_daily(app, "orders", app.settings.demo_orders_per_day)
+        ):
+            raise ToolError("The demo reached today's order limit")
         order = await _checked(
             checkout.complete(
                 app,
-                caller(context),
+                buyer_agent,
                 session_id,
                 payment_token=payment_method,
                 ap2_mandate=ap2_mandate,

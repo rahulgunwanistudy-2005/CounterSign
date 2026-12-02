@@ -45,13 +45,16 @@ class RateLimiter:
         return wait
 
 
-def limit(request: Request, name: str, *, per_minute: int) -> None:
+def wait_for(request: Request, name: str, *, per_minute: int) -> int:
+    """Whole seconds this client must wait, or 0."""
     limiter: RateLimiter = request.app.state.limiter
     wait = limiter.allow(name, client_address(request) or "unknown", per_minute=per_minute)
-    if wait:
-        raise HTTPException(
-            429, "Too many requests. Try again soon.", {"Retry-After": str(int(wait) + 1)}
-        )
+    return int(wait) + 1 if wait else 0
+
+
+def limit(request: Request, name: str, *, per_minute: int) -> None:
+    if wait := wait_for(request, name, per_minute=per_minute):
+        raise HTTPException(429, "Too many requests. Try again soon.", {"Retry-After": str(wait)})
 
 
 async def spend_daily(app: App, name: str, maximum: int) -> bool:
