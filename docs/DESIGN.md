@@ -1,49 +1,59 @@
-# CounterSign design
+# Design
 
-CounterSign should feel like a notarized ledger. Use margins, rules, evidence identifiers and small timestamps to make the document easy to inspect. The primary action on each screen should be visible without reading surrounding copy. The receipt and dispute timeline carry the visual identity. Give hashes, proof status and time their own alignment and spacing. Review this direction with the community pack before writing components.
+**Idea.** A countersigned paper. Cool bond paper, signing-blue ink, a ruled ledger with a double rail, and a seal that stamps only when every check has passed.
+
+**One bold thing.** The seal and the ledger rail. Everything else stays quiet.
 
 ## Type
 
-Use Instrument Serif for display, Instrument Sans for UI and IBM Plex Mono for hashes, monetary values and identifiers. Use bundled font assets and include their licenses. Fall back to Georgia, system sans and a system monospace. Reserve large text for page titles and use tabular figures for comparisons.
-
-| Role | Size / line-height | Weight |
+| Role | Face | Size and line height |
 | --- | --- | --- |
-| Display | 48–76 / 1.02 | Regular |
-| Page title | 36–52 / 1.08 | Regular |
-| Section heading | 24–30 / 1.2 | Regular |
-| Body | 16 / 1.5 | Regular |
-| UI label | 14 / 1.4 | Medium |
-| Identifier and timestamp | 13 / 1.5 | Regular |
+| Headings | Instrument Serif | 24 to 76 px, 1.02 to 1.2 |
+| Text and controls | Instrument Sans | 16 px, 1.5 |
+| Hashes and ids | IBM Plex Mono | 13 px, 1.5 |
+
+Fonts are bundled, so no page calls a font server.
 
 ## Color
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| Paper | `#F7F4EC` | `#191A16` |
-| Panel | `#FFFCF5` | `#23241E` |
-| Ink | `#24251F` | `#F3EFE2` |
-| Secondary ink | `#55594D` | `#B9BCAF` |
-| Rule | `#CECBBD` | `#45473F` |
-| Control edge | `#777A6C` | `#838578` |
-| Accent and focus | `#354E70` | `#AFC8E9` |
-| Verification pass | `#245934` | `#9DCEA1` |
-| Verification fail | `#932F2B` | `#FFADA7` |
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| paper | `#f2f3f0` | `#161a22` | page |
+| panel | `#fbfbf9` | `#1e232d` | receipts and cards |
+| ink | `#1d2230` | `#e9e7df` | text |
+| ink-2 | `#4d5464` | `#b3b6bd` | quiet text |
+| rule | `#c9ccc6` | `#3a4150` | lines |
+| edge | `#767c88` | `#858c9b` | control borders |
+| accent | `#1e40a8` | `#9db8ff` | actions, the live rail, focus |
+| wash | `#e6eaf5` | `#252d40` | notices |
+| pass | `#1c6138` | `#8fd0a4` | a check passed |
+| fail | `#a02c22` | `#ffa79e` | a check failed |
 
-Pair status colors with words and icons. Reserve green and red for verification pass and fail. Use neutral tones for holds and queued states. Use the control-edge token for borders needed to identify interactive elements.
+Green and red mean passed and failed, and always come with a word. A hold is not a failure, so it stays neutral.
 
-## Layout and motion
+## Layout
 
-- Use a spacing scale of 4, 8, 12, 16, 24, 32, 48, 64 and 96 pixels. Use 4 px corners on controls and 8 px on grouped surfaces. Keep tables aligned to an outer measure of 1240 px.
-- Keep a single column at narrow widths. Put the next action above details. Make hashes wrap and let evidence tables scroll within named regions. Verify the layout at 360, 768 and 1440 px.
-- Set minimum interactive targets to 44 px when the layout allows. Use a 2 px focus outline with a 2 px offset. Validate WCAG AA for text and control contrast in both themes.
-- Use brief 120–180 ms transitions for interaction feedback. In the receipt verifier, reveal each completed cryptographic check and stamp the verified outcome after the last successful check. Finish within 1.5 s and display the final state immediately when reduced motion is requested.
+- Spacing: 4, 8, 12, 16, 24, 32, 48, 64, 96 px. Outer width 1240 px, text at most 66 characters wide.
+- Corners: 4 px on controls, 8 px on panels. No shadows.
+- One column on phones, next action first. Tables become stacked rows. Checked at 360, 768 and 1440 px.
+- Targets are at least 44 px. Focus is a 2 px outline.
 
-## Data displays
+## Motion
 
-- Draw payout holds on a shared time axis and label both the policy release time and the seven-day baseline. Show the date or duration beside its mark.
-- Use an ordered event list for the dispute packet. Keep timestamps, verifier outcomes and evidence identifiers adjacent to the corresponding event.
-- Display packet status, the Stripe test-mode simulation label and any checks that failed as text. Use a visible pending state while a verification or request runs.
+Only three things move: checks appear as they finish, the seal stamps once, and new ledger entries fade into the rail. With reduced motion the final state shows at once.
 
-## Design review
+## Charts
 
-Exclude purple-to-blue gradients, glassmorphism, heading emoji, repeated feature cards, gradient blobs, sales CTAs, fake logos or testimonials, lorem ipsum, stock illustrations, oversized corner radii and stacked shadows. Review the dark palette independently.
+Payout times share one axis, with the 7 day hold marked. Each bar has its number beside it. Color is never the only signal.
+
+## Words
+
+Short sentences. Buttons say what happens. Errors say what to do next. No em dashes. Simulated results always carry the label "Stripe test-mode simulated outcome".
+
+## Never
+
+Purple gradients, glass panels, emoji headings, rows of identical cards, all-caps labels over headings, fake logos or quotes, stock art, stacked shadows, count-up numbers.
+
+## Reviews
+
+Design and accessibility reviews ran on Dec 2. Fixed: the seal sat below the fold, phone tables hid columns, the receipt title came second on phones, a "network unknown" label, a missing icon, and Stripe field names shown as evidence names. Automatic accessibility checks run on every page in both themes in CI. Lighthouse scores are in [RESULTS.md](../evals/RESULTS.md). A screen reader pass by a person is still to do.
