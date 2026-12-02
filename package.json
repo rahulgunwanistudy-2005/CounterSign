@@ -1,0 +1,10 @@
+{
+  "name": "countersign",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "engines": {"node": "22.x"},
+  "scripts": {
+    "check:web": "pnpm --filter @countersign/web lint && pnpm --filter @countersign/web typecheck",
+    "build:web": "pnpm --filter @countersign/web build"
+  }
+}
