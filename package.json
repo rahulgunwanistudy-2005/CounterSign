@@ -2,9 +2,10 @@
   "name": "countersign",
   "private": true,
   "packageManager": "pnpm@10.30.3",
-  "engines": {"node": "22.x"},
+  "engines": {"node": ">=22"},
   "scripts": {
-    "check:web": "pnpm --filter @countersign/web lint && pnpm --filter @countersign/web typecheck",
-    "build:web": "pnpm --filter @countersign/web build"
+    "check:web": "pnpm -r typecheck && pnpm --filter @countersign/web lint && pnpm --filter @countersign/verify test",
+    "build:web": "pnpm --filter @countersign/web build",
+    "e2e": "pnpm --filter @countersign/web e2e"
   }
 }

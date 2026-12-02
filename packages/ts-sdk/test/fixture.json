@@ -1,0 +1,344 @@
+{
+ "keys": {
+  "keys": [
+   {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "alg": "EdDSA",
+    "use": "sig",
+    "kid": "ed25519-3ba078807fa7ee9a",
+    "x": "LLM_wQt4xZ7PgSQ0_q56TEafoy_vBxrQ1okg7TXzCrE"
+   }
+  ]
+ },
+ "receipt": {
+  "v": 1,
+  "chain": "cr_meera",
+  "order": {
+   "id": "ord_2e21358fed64dd60f0443802588744df",
+   "channel": "web",
+   "agent": null,
+   "amount": 1900,
+   "currency": "usd",
+   "paid_at": "2026-12-02T15:48:45.432062+00:00",
+   "files": [
+    {
+     "name": "exam-season-planner.pdf",
+     "sha256": "b5d6e9636467a8a65f37113031e628c16de755e70f6daf7bd90ae5fd72d1b4ec",
+     "fingerprint": "48f5c32b837192dfd47f9418"
+    }
+   ]
+  },
+  "cart": {
+   "v": 1,
+   "lines": [
+    {
+     "title": "Exam Season Planner",
+     "product": "pr_exam_planner",
+     "quantity": 1,
+     "unit_amount": 1900
+    }
+   ],
+   "total": 1900,
+   "creator": "cr_meera",
+   "session": "cs_0ded6496ceb40f9879cc3086da14b1a3",
+   "currency": "usd"
+  },
+  "cart_hash": "a25a6a107006274254287d692655225068714eb800dc507c09b44842c9bf57f8",
+  "consent": {
+   "level": "strong",
+   "method": "passkey",
+   "proof": {
+    "nonce": "ld7zTKD2xbxdUZQyju5N8tYf60RB0QEiLU4TzWvwrbw",
+    "rp_id": "shop.test",
+    "origin": "https://shop.test",
+    "cart_hash": "a25a6a107006274254287d692655225068714eb800dc507c09b44842c9bf57f8",
+    "signature": "MEYCIQC_OhZWpC9v4Pv_Z-wvD0jb-l9P5Msozb_HurxBfAq8-wIhAKYdJPvaPo28iybl1D2-QCJu8czMfox-m3jRiJTgtUjc",
+    "public_key": {
+     "x": "g7wEaw7aLmSEmAX-23oOe8dlZwls7xAtF7O7AK_jhZs",
+     "y": "vOhehXS7TSFFe7uzNKYHYz7C0Pq4vHdtDf6wJlKJtI0",
+     "crv": "P-256",
+     "kty": "EC"
+    },
+    "client_data": "eyJ0eXBlIjogIndlYmF1dGhuLmdldCIsICJjaGFsbGVuZ2UiOiAiTlpxR3c2cFZiQVNVNVhCR0piZUFnY05qNTRWMXZYUGdCTS1fOTJrZUF2NCIsICJvcmlnaW4iOiAiaHR0cHM6Ly9zaG9wLnRlc3QiLCAiY3Jvc3NPcmlnaW4iOiBmYWxzZX0",
+    "credential_id": "SZ0kWFgv_TvxT1yn7eyAxn0bI8Zyihu5zESLfnxNdno",
+    "authenticator_data": "VOwv-64mu_T7_P0C6Vl6QLQevLowd8BY_GM8MDSnUxUFAAAAAg"
+   }
+  },
+  "entries": [
+   {
+    "seq": 1,
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "payload_hash": "4061d8eeda08a2408c61dd44203f948b0dd465ca7ededcea1e11843cc5c2f811",
+    "entry_hash": "43ebbb012dc4bca8c1346a3601f725ccf1f5881ddfd264d8fa8dfeff8912d54e",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "kxcPE65PV4uaxJDVB2Wa_nvLbRuLWuM_WUb2eo2sJp_AdJb-bPkqzQ17_R1g3pSHKgQ2c1t77HxAUyVKtPi9BA",
+    "payload_jcs": "{\"at\":\"2026-12-02T15:48:45.438778+00:00\",\"chain\":\"cr_meera\",\"data\":{\"agent\":null,\"buyer\":\"40e86ea39b450233566ef22d3f53ae58caa3ee64bf7cba319ce380b57fca7801\",\"cart_hash\":\"a25a6a107006274254287d692655225068714eb800dc507c09b44842c9bf57f8\",\"channel\":\"web\",\"currency\":\"usd\",\"lines\":[{\"product\":\"pr_exam_planner\",\"quantity\":1,\"title\":\"Exam Season Planner\",\"unit_amount\":1900}],\"refund_policy\":\"Full refund within 14 days if the file has not been opened. Opened files are refunded only if they are faulty.\",\"total\":1900},\"kind\":\"order.placed\",\"order\":\"ord_2e21358fed64dd60f0443802588744df\",\"seq\":1,\"v\":1}",
+    "proof": [
+     {
+      "side": "right",
+      "hash": "ec09dab777e5d1a086ce33b513f734f2e7438ce56aec028fd8de1b9e168ae888"
+     },
+     {
+      "side": "right",
+      "hash": "fc0c35fab87d488ad96ddd4a951532f682109e430fa6b484a0c721bd9493e754"
+     },
+     {
+      "side": "right",
+      "hash": "fe128a4718a25a64ad3c8e5c08ef55eb6d505d2177bfc60c7c087804de72fff5"
+     }
+    ]
+   },
+   {
+    "seq": 2,
+    "prev_hash": "43ebbb012dc4bca8c1346a3601f725ccf1f5881ddfd264d8fa8dfeff8912d54e",
+    "payload_hash": "51338984053218f589fc2f968150e5a6f78dc330c8fe3104ff584616b7ade1c4",
+    "entry_hash": "a76b0a5ed16d9f378db34e19dac7ed8f0f9f065f66e654678031fa244d64ca09",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "7-QHjCcWGa__Y95cOIhvoYiO8kCm_4Gq1T8xy6ZdIYyKwNKl9CjtZ_1mXxxSpqithlcu1Q_cUNYKxzJrhwfjAw",
+    "payload_jcs": "{\"at\":\"2026-12-02T15:48:45.443625+00:00\",\"chain\":\"cr_meera\",\"data\":{\"amount\":1900,\"charge\":\"ch_sim_00000001\",\"currency\":\"usd\",\"risk\":\"normal\"},\"kind\":\"payment.captured\",\"order\":\"ord_2e21358fed64dd60f0443802588744df\",\"seq\":2,\"v\":1}",
+    "proof": [
+     {
+      "side": "left",
+      "hash": "64a89861b96c9faa48be63b731e42c42453215e37815c3f1b61dafc0b5e26836"
+     },
+     {
+      "side": "right",
+      "hash": "fc0c35fab87d488ad96ddd4a951532f682109e430fa6b484a0c721bd9493e754"
+     },
+     {
+      "side": "right",
+      "hash": "fe128a4718a25a64ad3c8e5c08ef55eb6d505d2177bfc60c7c087804de72fff5"
+     }
+    ]
+   },
+   {
+    "seq": 3,
+    "prev_hash": "a76b0a5ed16d9f378db34e19dac7ed8f0f9f065f66e654678031fa244d64ca09",
+    "payload_hash": "f0b3b1af539a4f6ce3ce0f376a5b8ebabc8264c632d6eaf49a0c8c619f187459",
+    "entry_hash": "43eb8304ee358e2a4832f40893c14298f83076dc83c04fd8334af5ebfdba2a5b",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "N2aQDCGXuw5Z75XZhHfcHJNhlCHuOJzFekbxO6Pi_0aVGjzpKg3DCyGgGt7x_-Xmdnh_kb6ACfhz_jaBFowYCw",
+    "payload_jcs": "{\"at\":\"2026-12-02T15:48:45.461901+00:00\",\"chain\":\"cr_meera\",\"data\":{\"fingerprint\":\"48f5c32b837192dfd47f9418\",\"product\":\"pr_exam_planner\",\"sha256\":\"b5d6e9636467a8a65f37113031e628c16de755e70f6daf7bd90ae5fd72d1b4ec\",\"size\":7018},\"kind\":\"file.delivered\",\"order\":\"ord_2e21358fed64dd60f0443802588744df\",\"seq\":3,\"v\":1}",
+    "proof": [
+     {
+      "side": "right",
+      "hash": "ca5f82bbf6d5fc23b9fc38b376074554e3ce9e8e6103c847751021bde0c3b7c8"
+     },
+     {
+      "side": "left",
+      "hash": "b311a42e301e28e1612cf8a523455a4407ff47ad082005342bcc29ef31cce048"
+     },
+     {
+      "side": "right",
+      "hash": "fe128a4718a25a64ad3c8e5c08ef55eb6d505d2177bfc60c7c087804de72fff5"
+     }
+    ]
+   },
+   {
+    "seq": 4,
+    "prev_hash": "43eb8304ee358e2a4832f40893c14298f83076dc83c04fd8334af5ebfdba2a5b",
+    "payload_hash": "25f4905f4ee3aa3bed7d79794da523d6f0ff0ec23cf171bc9529af3062b2a285",
+    "entry_hash": "cdf1127e0752a64e58b95cded8175f36ef7ffb8f9980bc6cc9eb70fe38e28e82",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "8xIVo74ENgltZ7XPG76Jqh_KO2P5ch4OIv94yVRqNLsQcYuA-_1PQKLPM6FeXT28R1pjeqFyzM4WL4J-U_HgBg",
+    "payload_jcs": "{\"at\":\"2026-12-02T15:48:45.477049+00:00\",\"chain\":\"cr_meera\",\"data\":{\"reasons\":[\"delivered\",\"no_consent\",\"file_not_accessed\",\"creator_has_few_sales\"],\"release_at\":\"2026-12-09T15:48:45.445838+00:00\",\"tier\":\"T2\"},\"kind\":\"payout.hold_decided\",\"order\":\"ord_2e21358fed64dd60f0443802588744df\",\"seq\":4,\"v\":1}",
+    "proof": [
+     {
+      "side": "left",
+      "hash": "8825f2f09ec9e45a8bea3c839c9294e22db7e89973bf866ae477043f40fdce5c"
+     },
+     {
+      "side": "left",
+      "hash": "b311a42e301e28e1612cf8a523455a4407ff47ad082005342bcc29ef31cce048"
+     },
+     {
+      "side": "right",
+      "hash": "fe128a4718a25a64ad3c8e5c08ef55eb6d505d2177bfc60c7c087804de72fff5"
+     }
+    ]
+   },
+   {
+    "seq": 5,
+    "prev_hash": "cdf1127e0752a64e58b95cded8175f36ef7ffb8f9980bc6cc9eb70fe38e28e82",
+    "payload_hash": "768d97ff6941eda986d8eb915bf4465e9cb39a4fe9ce3b74f136e46c1931a201",
+    "entry_hash": "6e885521601fefeca8df5fa8e13a5955a84a5856ccffb5bcf41904401fd8249a",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "WM90Tsc7r7H9G1T4bVlwi3JbgMN7qg9NxwDv4hJbWDq_iY2417wqgmYkWX-_uNTehHsIzJ5kq94L1DmH1kUrCw",
+    "payload_jcs": "{\"at\":\"2026-12-02T15:48:45.507475+00:00\",\"chain\":\"cr_meera\",\"data\":{\"cart_hash\":\"a25a6a107006274254287d692655225068714eb800dc507c09b44842c9bf57f8\",\"level\":\"strong\",\"method\":\"passkey\",\"proof_hash\":\"e7d9cf0fbb9ee39e726c48328435f9fdd15a5a4bfbb11448977d294cd1822124\"},\"kind\":\"consent.recorded\",\"order\":\"ord_2e21358fed64dd60f0443802588744df\",\"seq\":5,\"v\":1}",
+    "proof": [
+     {
+      "side": "right",
+      "hash": "113a855e5f92498e40334d493a059b1f9bf41d66605edfa2decc247ffa7ae543"
+     },
+     {
+      "side": "right",
+      "hash": "52f981e9aca6653835e506991c92d98664b6e5fe480c33a4c1bb5f8085631adf"
+     },
+     {
+      "side": "left",
+      "hash": "b82c57d4af1034d07020d755032e268ffa39a7f0388b7726815687d77e3ef9a9"
+     }
+    ]
+   },
+   {
+    "seq": 6,
+    "prev_hash": "6e885521601fefeca8df5fa8e13a5955a84a5856ccffb5bcf41904401fd8249a",
+    "payload_hash": "a289d6e849caf3ebaedfea5e42c06a75a92d5351278213ee7b8f3437b22cf9ee",
+    "entry_hash": "15f618a88e6eab52a8f20b849fa61fcf7d3451286fd47c939330be98bd4959dd",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "L4trMVAlH7bLHiQ20ietdIZiEIuaVhhrv3nj6pJD9NIPUGb0PWiWTwQ2hJP5N1AfsQfPf8JCM9H5xkIYf-KpCw",
+    "payload_jcs": "{\"at\":\"2026-12-02T15:48:45.514069+00:00\",\"chain\":\"cr_meera\",\"data\":{\"reasons\":[\"delivered\",\"strong_consent\",\"file_not_accessed\",\"creator_has_few_sales\"],\"release_at\":\"2026-12-05T15:48:45.445838+00:00\",\"tier\":\"T1\"},\"kind\":\"payout.hold_decided\",\"order\":\"ord_2e21358fed64dd60f0443802588744df\",\"seq\":6,\"v\":1}",
+    "proof": [
+     {
+      "side": "left",
+      "hash": "f4fd07f6b8fb54188195fa2c8220b1b4558de203cc5cffa7599462764dfd6498"
+     },
+     {
+      "side": "right",
+      "hash": "52f981e9aca6653835e506991c92d98664b6e5fe480c33a4c1bb5f8085631adf"
+     },
+     {
+      "side": "left",
+      "hash": "b82c57d4af1034d07020d755032e268ffa39a7f0388b7726815687d77e3ef9a9"
+     }
+    ]
+   },
+   {
+    "seq": 7,
+    "prev_hash": "15f618a88e6eab52a8f20b849fa61fcf7d3451286fd47c939330be98bd4959dd",
+    "payload_hash": "9241b77bcb4713f2b37a4a2d28aa7d42997128c37adabac36681c1de8b3f5a54",
+    "entry_hash": "ee8f5a903388d7fdc005625c3b96f2d62b02707fb394e33ec36b7789b811a832",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "GwGxf-l3BQ0d3_ZBsBlAF0D7GAhpjzmlTBQHOmK8Uo9dkc5DImSDAoUiMfFjBvBrzNIuzfomePgkoYBwo7P0DQ",
+    "payload_jcs": "{\"at\":\"2026-12-02T15:48:45.525135+00:00\",\"chain\":\"cr_meera\",\"data\":{\"client\":\"4053171b4c12d6a6dc465788a680e6d7\",\"fingerprint\":\"48f5c32b837192dfd47f9418\",\"network\":\"203.0.113.0/24\",\"sha256\":\"b5d6e9636467a8a65f37113031e628c16de755e70f6daf7bd90ae5fd72d1b4ec\"},\"kind\":\"file.accessed\",\"order\":\"ord_2e21358fed64dd60f0443802588744df\",\"seq\":7,\"v\":1}",
+    "proof": [
+     {
+      "side": "right",
+      "hash": "2f929a2a8d36db5c63d7409a504b806dcc1fd7bae733d200cd3ece4059a4d5bb"
+     },
+     {
+      "side": "left",
+      "hash": "4c34ac26fd29630138c735581fd258b6eb1e33b6001a383f8aad4b4c5eeb1081"
+     },
+     {
+      "side": "left",
+      "hash": "b82c57d4af1034d07020d755032e268ffa39a7f0388b7726815687d77e3ef9a9"
+     }
+    ]
+   },
+   {
+    "seq": 8,
+    "prev_hash": "ee8f5a903388d7fdc005625c3b96f2d62b02707fb394e33ec36b7789b811a832",
+    "payload_hash": "0b0bcb4f528b5afef6a74bafe826c0adbff3cbd10f495212865e95881dfef8bd",
+    "entry_hash": "de4a2f909c4f8e52b359987b210782926cbd65c46cf414e058c1b0df26a58f46",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "xJGL0x0z-T34lHaUzjmrKdnWb0HsJCFFWB-AJJ8vuYyM9t28TQhdb0t6OWOfSl4ML8Kss3DnE9ym-pdd9jFhCw",
+    "payload_jcs": "{\"at\":\"2026-12-02T15:48:45.531557+00:00\",\"chain\":\"cr_meera\",\"data\":{\"reasons\":[\"delivered\",\"strong_consent\",\"file_accessed\",\"creator_has_few_sales\"],\"release_at\":\"2026-12-05T15:48:45.445838+00:00\",\"tier\":\"T1\"},\"kind\":\"payout.hold_decided\",\"order\":\"ord_2e21358fed64dd60f0443802588744df\",\"seq\":8,\"v\":1}",
+    "proof": [
+     {
+      "side": "left",
+      "hash": "c74572da56393d4c4a83dcfc8aa9ed47d8224efdc810cb7a4df9990a0c17c6d5"
+     },
+     {
+      "side": "left",
+      "hash": "4c34ac26fd29630138c735581fd258b6eb1e33b6001a383f8aad4b4c5eeb1081"
+     },
+     {
+      "side": "left",
+      "hash": "b82c57d4af1034d07020d755032e268ffa39a7f0388b7726815687d77e3ef9a9"
+     }
+    ]
+   }
+  ],
+  "checkpoint": {
+   "chain": "cr_meera",
+   "size": 8,
+   "root": "288b87d08d4581331232d6f6fd096f87c13490b065bf6a38fe816384a590efd4",
+   "at": "2026-12-02T15:48:45.575891+00:00",
+   "key_id": "ed25519-3ba078807fa7ee9a",
+   "signature": "OodAiEOW0SmctzEvPhgIJKLZozLueuNssJzlbPh_jdCALshj8z2QS5p-Mh3wPFtTUjSUoiD3cEpKDuuaHIJ3Bg"
+  },
+  "key_id": "ed25519-3ba078807fa7ee9a",
+  "signature": "YE1Q4fUREZ4XmKzCzH1-5wR-9JklJLlnSv9TrtmpwxNnEoJ4XqoVa1HHIV1pCX74mWP9aZPhjLqAihHxvRIZBA"
+ },
+ "skeleton": {
+  "chain": "cr_meera",
+  "links": [
+   {
+    "seq": 1,
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "payload_hash": "4061d8eeda08a2408c61dd44203f948b0dd465ca7ededcea1e11843cc5c2f811",
+    "entry_hash": "43ebbb012dc4bca8c1346a3601f725ccf1f5881ddfd264d8fa8dfeff8912d54e",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "kxcPE65PV4uaxJDVB2Wa_nvLbRuLWuM_WUb2eo2sJp_AdJb-bPkqzQ17_R1g3pSHKgQ2c1t77HxAUyVKtPi9BA"
+   },
+   {
+    "seq": 2,
+    "prev_hash": "43ebbb012dc4bca8c1346a3601f725ccf1f5881ddfd264d8fa8dfeff8912d54e",
+    "payload_hash": "51338984053218f589fc2f968150e5a6f78dc330c8fe3104ff584616b7ade1c4",
+    "entry_hash": "a76b0a5ed16d9f378db34e19dac7ed8f0f9f065f66e654678031fa244d64ca09",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "7-QHjCcWGa__Y95cOIhvoYiO8kCm_4Gq1T8xy6ZdIYyKwNKl9CjtZ_1mXxxSpqithlcu1Q_cUNYKxzJrhwfjAw"
+   },
+   {
+    "seq": 3,
+    "prev_hash": "a76b0a5ed16d9f378db34e19dac7ed8f0f9f065f66e654678031fa244d64ca09",
+    "payload_hash": "f0b3b1af539a4f6ce3ce0f376a5b8ebabc8264c632d6eaf49a0c8c619f187459",
+    "entry_hash": "43eb8304ee358e2a4832f40893c14298f83076dc83c04fd8334af5ebfdba2a5b",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "N2aQDCGXuw5Z75XZhHfcHJNhlCHuOJzFekbxO6Pi_0aVGjzpKg3DCyGgGt7x_-Xmdnh_kb6ACfhz_jaBFowYCw"
+   },
+   {
+    "seq": 4,
+    "prev_hash": "43eb8304ee358e2a4832f40893c14298f83076dc83c04fd8334af5ebfdba2a5b",
+    "payload_hash": "25f4905f4ee3aa3bed7d79794da523d6f0ff0ec23cf171bc9529af3062b2a285",
+    "entry_hash": "cdf1127e0752a64e58b95cded8175f36ef7ffb8f9980bc6cc9eb70fe38e28e82",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "8xIVo74ENgltZ7XPG76Jqh_KO2P5ch4OIv94yVRqNLsQcYuA-_1PQKLPM6FeXT28R1pjeqFyzM4WL4J-U_HgBg"
+   },
+   {
+    "seq": 5,
+    "prev_hash": "cdf1127e0752a64e58b95cded8175f36ef7ffb8f9980bc6cc9eb70fe38e28e82",
+    "payload_hash": "768d97ff6941eda986d8eb915bf4465e9cb39a4fe9ce3b74f136e46c1931a201",
+    "entry_hash": "6e885521601fefeca8df5fa8e13a5955a84a5856ccffb5bcf41904401fd8249a",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "WM90Tsc7r7H9G1T4bVlwi3JbgMN7qg9NxwDv4hJbWDq_iY2417wqgmYkWX-_uNTehHsIzJ5kq94L1DmH1kUrCw"
+   },
+   {
+    "seq": 6,
+    "prev_hash": "6e885521601fefeca8df5fa8e13a5955a84a5856ccffb5bcf41904401fd8249a",
+    "payload_hash": "a289d6e849caf3ebaedfea5e42c06a75a92d5351278213ee7b8f3437b22cf9ee",
+    "entry_hash": "15f618a88e6eab52a8f20b849fa61fcf7d3451286fd47c939330be98bd4959dd",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "L4trMVAlH7bLHiQ20ietdIZiEIuaVhhrv3nj6pJD9NIPUGb0PWiWTwQ2hJP5N1AfsQfPf8JCM9H5xkIYf-KpCw"
+   },
+   {
+    "seq": 7,
+    "prev_hash": "15f618a88e6eab52a8f20b849fa61fcf7d3451286fd47c939330be98bd4959dd",
+    "payload_hash": "9241b77bcb4713f2b37a4a2d28aa7d42997128c37adabac36681c1de8b3f5a54",
+    "entry_hash": "ee8f5a903388d7fdc005625c3b96f2d62b02707fb394e33ec36b7789b811a832",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "GwGxf-l3BQ0d3_ZBsBlAF0D7GAhpjzmlTBQHOmK8Uo9dkc5DImSDAoUiMfFjBvBrzNIuzfomePgkoYBwo7P0DQ"
+   },
+   {
+    "seq": 8,
+    "prev_hash": "ee8f5a903388d7fdc005625c3b96f2d62b02707fb394e33ec36b7789b811a832",
+    "payload_hash": "0b0bcb4f528b5afef6a74bafe826c0adbff3cbd10f495212865e95881dfef8bd",
+    "entry_hash": "de4a2f909c4f8e52b359987b210782926cbd65c46cf414e058c1b0df26a58f46",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "xJGL0x0z-T34lHaUzjmrKdnWb0HsJCFFWB-AJJ8vuYyM9t28TQhdb0t6OWOfSl4ML8Kss3DnE9ym-pdd9jFhCw"
+   }
+  ],
+  "checkpoints": [
+   {
+    "chain": "cr_meera",
+    "size": 8,
+    "root": "288b87d08d4581331232d6f6fd096f87c13490b065bf6a38fe816384a590efd4",
+    "at": "2026-12-02T15:48:45.575891+00:00",
+    "key_id": "ed25519-3ba078807fa7ee9a",
+    "signature": "OodAiEOW0SmctzEvPhgIJKLZozLueuNssJzlbPh_jdCALshj8z2QS5p-Mh3wPFtTUjSUoiD3cEpKDuuaHIJ3Bg"
+   }
+  ]
+ }
+}

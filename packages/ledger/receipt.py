@@ -1,5 +1,6 @@
 """Receipts: a signed, self-contained bundle a buyer can verify without our server."""
 
+import json
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -97,6 +98,8 @@ def verify_receipt(receipt: dict[str, Any], keys: KeyRing) -> list[Check]:
                     "included" if included else "not in the published tree",
                 )
             )
+    if receipt["consent"]:
+        checks.append(_check_consent(receipt))
     if checkpoint:
         checks.append(
             Check(
@@ -106,3 +109,16 @@ def verify_receipt(receipt: dict[str, Any], keys: KeyRing) -> list[Check]:
             )
         )
     return checks
+
+
+def _check_consent(receipt: dict[str, Any]) -> Check:
+    """The proof shown in the receipt must be the one the ledger recorded."""
+    proof_hash = sha256_hex(canonicalize(receipt["consent"]["proof"]))
+    recorded = [json.loads(entry["payload_jcs"])["data"] for entry in receipt["entries"]]
+    matches = any(
+        data.get("proof_hash") == proof_hash and data.get("cart_hash") == receipt["cart_hash"]
+        for data in recorded
+    )
+    return Check(
+        "consent proof", matches, proof_hash if matches else "does not match the ledger entry"
+    )

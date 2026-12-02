@@ -165,3 +165,7 @@ async def world(
 def with_settings(world: World, **changes: Any) -> World:
     settings = world.app.settings.model_copy(update=changes)
     return replace(world, app=replace(world.app, settings=settings))
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption("--write-fixture", action="store_true", help="refresh the TypeScript fixture")
