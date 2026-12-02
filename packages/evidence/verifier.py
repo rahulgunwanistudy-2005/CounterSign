@@ -2,10 +2,13 @@
 
 The default is to drop. A sentence survives when all of these hold:
   1. it cites at least one entry, and every cited entry exists
-  2. it matches a known claim, and cites an entry of the kind that claim needs
-  3. every number, date, time, amount and hash in it appears in a cited entry
-  4. it makes no claim that a ledger can never prove (negatives, motive, identity)
-  5. it is short, so a second claim cannot hide behind a supported one
+  2. it is short, so a second claim cannot hide behind a supported one
+  3. every word is either plain connecting language or the word of a known claim
+  4. it speaks of one kind of event, and the cited entries back every claim it makes
+  5. every number, date, time, amount and hash appears in a cited entry
+
+Rule 3 is a list of allowed words, not banned ones. Motives, negatives, places and other things
+a ledger cannot prove are dropped because no claim has words for them.
 """
 
 import re
@@ -23,9 +26,8 @@ class Verdict(StrEnum):
     KEPT = "kept"
     NO_CITATION = "no_citation"
     UNKNOWN_ENTRY = "unknown_entry"
-    UNPROVABLE = "unprovable_claim"
-    UNRECOGNIZED = "unrecognized_claim"
     TOO_LONG = "too_long"
+    UNPROVABLE = "unprovable_claim"
     WRONG_EVIDENCE = "citation_does_not_support_claim"
     VALUE_MISMATCH = "value_not_in_cited_entry"
 
@@ -80,31 +82,36 @@ _CITATION = re.compile(r"\[E:(\d+)\]")
 _SENTENCE = re.compile(r"[^\[\]]*?(?:\[E:\d+\][\s,;]*)+[.!?]?|[^\[\]]+", re.DOTALL)
 _PLAIN_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
 
-_UNPROVABLE = re.compile(
-    r"\b(not|never|no|none|nobody|without|cannot|can't|\w+n't|neither|nor|"
-    r"admit\w*|confess\w*|acknowledg\w*|lie[sd]?|lying|liar|fraudster|scam\w*|criminal|steal\w*|"
-    r"stole|intend\w*|motive|knew|knowing\w*|deliberate\w*|regret\w*|satisf\w*|happy|enjoy\w*|"
-    r"always|every time|identity|government|passport|fingerprint scan|face|ip address|gps|"
-    r"location|shipp\w*|courier|tracking number|physical\w*|guarantee\w*|undoubtedly|clearly|"
-    r"obviously|proves beyond|phone|called us|emailed us|told us|said|thank\w*|repeat customer|"
-    r"previous orders?|3-?d ?secure|3ds|cvv|avs)\b",
-    re.IGNORECASE,
+_POSSESSIVE = re.compile(r"['\u2019]s\b")
+_WORD = re.compile(r"\w+")
+
+# Words that connect a sentence without claiming anything.
+_PLAIN_WORDS = frozenset(
+    re.findall(
+        r"\w+",
+        """
+        a an the this that its it and or of for on at in to from by with through using via as per
+        was were is are has had been which made came long date time times utc
+        buyer file copy item product amount price total quantity
+        record recorded recording entry ledger hash value currency
+        """,
+    )
 )
 
 
 @dataclass(frozen=True, slots=True)
-class _ClaimRule:
-    pattern: re.Pattern[str]
-    supported_by: Callable[[Fact], bool]
+class _Claim:
+    words: frozenset[str]
+    backed_by: Callable[[Fact], bool]
     needs: str
 
 
-def _rule(pattern: str, supported_by: Callable[[Fact], bool], needs: str) -> _ClaimRule:
-    return _ClaimRule(re.compile(pattern, re.IGNORECASE), supported_by, needs)
+def _claim(words: str, backed_by: Callable[[Fact], bool], needs: str) -> _Claim:
+    return _Claim(frozenset(words.split()), backed_by, needs)
 
 
-def _is(kind: EntryKind) -> Callable[[Fact], bool]:
-    return lambda fact: fact.kind is kind
+def _is(*kinds: EntryKind) -> Callable[[Fact], bool]:
+    return lambda fact: fact.kind in kinds
 
 
 def _consent_by(*methods: str) -> Callable[[Fact], bool]:
@@ -113,40 +120,64 @@ def _consent_by(*methods: str) -> Callable[[Fact], bool]:
     )
 
 
-_RULES: tuple[_ClaimRule, ...] = (
-    _rule(r"\bpasskey|\bwebauthn", _consent_by("passkey"), "a passkey consent entry"),
-    _rule(r"\bap2\b|\bmandate\b", _consent_by("ap2"), "an AP2 consent entry"),
-    _rule(r"\bemail(ed)? link|\bconfirmation link", _consent_by("email"), "an email consent entry"),
-    _rule(
-        r"\b(consent\w*|authoriz\w*|approv\w*|confirmed|sign(ed|ature)|cryptographic\w*)\b",
+def _has(kind: EntryKind, key: str) -> Callable[[Fact], bool]:
+    return lambda fact: fact.kind is kind and bool(fact.data.get(key))
+
+
+_CLAIMS: tuple[_Claim, ...] = (
+    _claim("passkey webauthn", _consent_by("passkey"), "a passkey consent entry"),
+    _claim("ap2 mandate", _consent_by("ap2"), "an AP2 consent entry"),
+    _claim("email emailed link", _consent_by("email"), "an email consent entry"),
+    _claim(
+        "sign signed signature cryptographic cryptographically",
+        _consent_by("passkey", "ap2"),
+        "a signed consent entry",
+    ),
+    _claim(
+        "consent consented confirm confirmed confirmation approve approved approval "
+        "authorize authorized authorization",
         _is(EntryKind.CONSENT_RECORDED),
         "a consent entry",
     ),
-    _rule(
-        r"\b(paid|payment|charged?|captured)\b",
+    _claim(
+        "paid payment charge charged capture captured",
         _is(EntryKind.PAYMENT_CAPTURED),
         "a payment entry",
     ),
-    _rule(
-        r"\b(delivered|delivery|fingerprint(ed)?|unique (copy|file))\b",
-        _is(EntryKind.FILE_DELIVERED),
-        "a delivery entry",
+    _claim("risk rated assessed", _has(EntryKind.PAYMENT_CAPTURED, "risk"), "a risk rating"),
+    _claim(
+        "delivered delivery unique bytes size", _is(EntryKind.FILE_DELIVERED), "a delivery entry"
     ),
-    _rule(
-        r"\b(download\w*|access(ed)?|opened|retrieved|viewed)\b",
+    _claim(
+        "fingerprint fingerprinted",
+        _is(EntryKind.FILE_DELIVERED, EntryKind.FILE_ACCESSED),
+        "a delivery or access entry",
+    ),
+    _claim(
+        "download downloaded downloads access accessed open opened opening retrieved network",
         _is(EntryKind.FILE_ACCESSED),
         "an access entry",
     ),
-    _rule(r"\brefund(ed|s)?\b(?! polic)", _is(EntryKind.REFUND_ISSUED), "a refund entry"),
-    _rule(
-        r"\b(order\w*|placed|purchas\w*|cart|bought|refund policy|policy|product|agent)\b",
-        _is(EntryKind.ORDER_PLACED),
-        "an order entry",
-    ),
+    _claim("refund refunded refunds", _is(EntryKind.REFUND_ISSUED), "a refund entry"),
+    _claim("agent", _has(EntryKind.ORDER_PLACED, "agent"), "an order placed by an agent"),
+    _claim("policy", _has(EntryKind.ORDER_PLACED, "refund_policy"), "an order with a policy"),
 )
-# Words like "order" or "purchase" appear in most sentences as plain nouns. They must be backed
-# only when nothing more specific in the sentence is.
-_GENERAL_RULE = _RULES[-1]
+# Words like "order" and "cart" are plain nouns in most sentences. They need an order entry only
+# when the sentence claims nothing more specific.
+_ORDER = _claim(
+    "order ordered placed purchase purchased cart bought channel",
+    _is(EntryKind.ORDER_PLACED),
+    "an order entry",
+)
+_KNOWN_WORDS = frozenset().union(_PLAIN_WORDS, _ORDER.words, *(claim.words for claim in _CLAIMS))
+
+# Short values that may be repeated word for word from a cited entry.
+_PHRASE_KEYS = frozenset({"title", "agent", "channel", "currency", "risk", "level", "method"})
+# Numbers in prose written by a person are not facts about the sale.
+_FREE_TEXT = frozenset({"title", "refund_policy"})
+_QUOTE = re.compile(r"[\"\u201c]([^\"\u201c\u201d]+)[\"\u201d]")
+_REFUND_POLICY = re.compile(r"\brefund policy\b", re.IGNORECASE)
+_CURRENCY_SIGNS = {"$": " usd ", "\u20ac": " eur ", "\u00a3": " gbp ", "\u20b9": " inr "}
 
 
 def split_sentences(narrative: str) -> list[str]:
@@ -182,26 +213,47 @@ def _check(text: str, by_seq: dict[int, Fact]) -> SentenceReport:
         return report(Verdict.NO_CITATION, "cites no ledger entry")
     if unknown := [seq for seq in citations if seq not in by_seq]:
         return report(Verdict.UNKNOWN_ENTRY, f"no entry {unknown[0]} for this order")
-    if match := _UNPROVABLE.search(prose):
-        return report(Verdict.UNPROVABLE, f"'{match.group(0)}' is not something a ledger can prove")
-
     if len(prose.split()) > MAX_WORDS:
         return report(Verdict.TOO_LONG, f"longer than {MAX_WORDS} words")
 
-    cited = [by_seq[seq] for seq in citations]
-    matched = [rule for rule in _RULES if rule.pattern.search(prose)]
-    if not matched:
-        return report(Verdict.UNRECOGNIZED, "matches no claim the ledger can back")
-    specific = [rule for rule in matched if rule is not _GENERAL_RULE] or matched
-    for rule in specific:
-        if not any(rule.supported_by(fact) for fact in cited):
-            return report(Verdict.WRONG_EVIDENCE, f"needs {rule.needs}")
+    cited = [by_seq[seq] for seq in dict.fromkeys(citations)]
+    tokens, words = _read(_without_quotes(prose, cited))
+    for word in words:
+        if word not in _KNOWN_WORDS:
+            return report(Verdict.UNPROVABLE, f"'{word}' is not something a ledger can prove")
+
+    if len({fact.kind for fact in cited}) > 1:
+        return report(Verdict.WRONG_EVIDENCE, "speaks of more than one kind of event")
+    claims = [claim for claim in _CLAIMS if not claim.words.isdisjoint(words)] or [_ORDER]
+    for claim in claims:
+        if not all(claim.backed_by(fact) for fact in cited):
+            return report(Verdict.WRONG_EVIDENCE, f"needs {claim.needs}")
 
     allowed = _allowed_values(cited)
-    for token in _tokens(prose):
+    for token in tokens:
         if token not in allowed:
             return report(Verdict.VALUE_MISMATCH, f"'{token}' is not in the cited entries")
+    if len(cited) > 1 and any(token.startswith("time:") for token in tokens):
+        return report(Verdict.VALUE_MISMATCH, "a clock time needs exactly one entry")
     return report(Verdict.KEPT, "every claim matches a cited entry")
+
+
+def _without_quotes(prose: str, cited: Sequence[Fact]) -> str:
+    """Remove text that repeats a cited entry word for word."""
+    leaves = [(key, str(value)) for fact in cited for key, value in _leaves(fact.data)]
+    texts = [" ".join(text.split()).casefold() for _, text in leaves]
+
+    def drop(match: re.Match[str]) -> str:
+        quoted = " ".join(match.group(1).split()).casefold().rstrip(".")
+        return " " if any(quoted in text for text in texts) else match.group(0)
+
+    prose = _REFUND_POLICY.sub("policy", _POSSESSIVE.sub("", _QUOTE.sub(drop, prose)))
+    for sign, code in _CURRENCY_SIGNS.items():
+        prose = prose.replace(sign, code)
+    for key, text in sorted(leaves, key=lambda leaf: len(leaf[1]), reverse=True):
+        if key in _PHRASE_KEYS and text:
+            prose = re.sub(rf"(?<!\w){re.escape(text)}(?!\w)", " ", prose, flags=re.IGNORECASE)
+    return prose
 
 
 # --- values -----------------------------------------------------------------------------
@@ -242,12 +294,12 @@ _TIME = re.compile(r"\b(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(am|pm)?\b", r
 _HEX = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{8,64}\b", re.IGNORECASE)
 _IDENTIFIER = re.compile(r"\b[a-z]{2,4}_[0-9A-Za-z_]{6,}\b")
 _ALGORITHM = re.compile(r"\b(sha-?256|ed25519)\b", re.IGNORECASE)
-_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+_NUMBER = re.compile(r"(?<!\w)\d[\d,]*(?:\.\d+)?")
 _WORD_NUMBER = re.compile(rf"\b({'|'.join(_WORD_NUMBERS)})\b", re.IGNORECASE)
 
 
-def _tokens(prose: str) -> list[str]:
-    """Pull every checkable value out of a sentence, most specific shape first."""
+def _read(prose: str) -> tuple[list[str], set[str]]:
+    """Split a sentence into its checkable values and its words, most specific shape first."""
     tokens: list[str] = []
 
     def take(pattern: re.Pattern[str], text: str, render: Callable[[re.Match[str]], str]) -> str:
@@ -260,8 +312,8 @@ def _tokens(prose: str) -> list[str]:
     rest = take(_TIME, rest, _time_token)
     rest = take(_HEX, rest, lambda match: f"hex:{match.group(0).lower()}")
     rest = take(_NUMBER, rest, lambda match: f"num:{_normalize_number(match.group(0))}")
-    take(_WORD_NUMBER, rest, lambda match: f"num:{_WORD_NUMBERS[match.group(0).lower()]}")
-    return tokens
+    rest = take(_WORD_NUMBER, rest, lambda match: f"num:{_WORD_NUMBERS[match.group(0).lower()]}")
+    return tokens, {word.casefold() for word in _WORD.findall(rest)}
 
 
 def _date_token(match: re.Match[str]) -> str:
@@ -279,10 +331,8 @@ def _time_token(match: re.Match[str]) -> str:
 
 
 def _normalize_number(text: str) -> str:
-    plain = text.replace(",", "").rstrip(".")
-    if "." in plain:
-        plain = plain.rstrip("0").rstrip(".")
-    return plain.lstrip("0") or "0"
+    """Decimals stay, so the amount 19.00 can never stand in for the count 19."""
+    return text.replace(",", "").rstrip(".").lstrip("0") or "0"
 
 
 class _AllowedValues(set[str]):
@@ -301,10 +351,12 @@ class _AllowedValues(set[str]):
 def _allowed_values(cited: Sequence[Fact]) -> _AllowedValues:
     allowed = _AllowedValues()
     counts: dict[EntryKind, int] = {}
-    for fact in {fact.seq: fact for fact in cited}.values():
+    for fact in cited:
         counts[fact.kind] = counts.get(fact.kind, 0) + 1
         allowed.update(_value_forms(fact.at))
         for key, value in _leaves(fact.data):
+            if key in _FREE_TEXT:
+                continue
             allowed.update(_value_forms(value, is_money="amount" in key or key == "total"))
     # "opened three times" is fine when three access entries are cited.
     allowed.update(f"num:{count}" for count in counts.values())
@@ -337,7 +389,7 @@ def _value_forms(value: Any, *, is_money: bool = False) -> set[str]:
             f"time:{moment:%H:%M}",
             f"time:{moment:%H:%M:%S}",
         }
-    return set(_tokens(text)) | ({f"id:{text}"} if _IDENTIFIER.fullmatch(text) else set())
+    return set(_read(text)[0]) | ({f"id:{text}"} if _IDENTIFIER.fullmatch(text) else set())
 
 
 def _parse_datetime(text: str) -> datetime | None:

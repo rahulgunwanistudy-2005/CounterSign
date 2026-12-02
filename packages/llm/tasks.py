@@ -77,7 +77,7 @@ async def draft_narrative(
             {"seq": fact.seq, "kind": fact.kind, "at": fact.at, "data": fact.data} for fact in facts
         ],
     }
-    return await model.generate(_prompt("narrative.v1", data, strong=True), Narrative)
+    return await model.generate(_prompt("narrative.v2", data, strong=True), Narrative)
 
 
 async def extract(model: StructuredModel, message: str) -> Generated[Extraction]:
