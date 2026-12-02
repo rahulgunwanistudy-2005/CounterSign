@@ -30,6 +30,7 @@ class RefundReason(StrEnum):
     ALREADY_OPENED = "file_was_opened"
     OVER_AUTO_LIMIT = "over_automatic_limit"
     FRAUD_WARNING = "early_fraud_warning"
+    READER_UNAVAILABLE = "request_reader_unavailable"
 
 
 @dataclass(frozen=True, slots=True)
