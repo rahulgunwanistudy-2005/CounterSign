@@ -136,6 +136,8 @@ class OrderSummary(BaseModel):
     currency: str
     status: str
     consent: str
+    delivered: bool
+    opened: bool
     tier: str | None
     reasons: list[str]
     policy_release_at: datetime | None
@@ -306,6 +308,14 @@ async def _summaries(db: AsyncSession, orders: Sequence[Order]) -> list[OrderSum
         .group_by(Consent.order_id)
     )
     consents = {order_id: level for order_id, level in consent_rows}
+    delivered = set(
+        await db.scalars(select(Delivery.order_id).where(Delivery.order_id.in_(ids)).distinct())
+    )
+    opened = set(
+        await db.scalars(
+            select(AccessEvent.order_id).where(AccessEvent.order_id.in_(ids)).distinct()
+        )
+    )
     names = {creator.id: creator.name for creator in await db.scalars(select(Creator))}
     summaries = []
     for order in orders:
@@ -322,6 +332,8 @@ async def _summaries(db: AsyncSession, orders: Sequence[Order]) -> list[OrderSum
                 currency=order.currency,
                 status=order.status,
                 consent=ConsentLevel(consents.get(order.id, 0)).label,
+                delivered=order.id in delivered,
+                opened=order.id in opened,
                 tier=Tier(hold.tier).name if hold else None,
                 reasons=hold.reasons if hold else [],
                 policy_release_at=hold.policy_release_at if hold else None,
