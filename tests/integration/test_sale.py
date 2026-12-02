@@ -18,7 +18,7 @@ from packages.storage.models import (
     PayoutHold,
     Transfer,
 )
-from tests.conftest import World
+from tests.support.world import World
 
 pytestmark = pytest.mark.integration
 WEB = checkout.Caller("web", None)

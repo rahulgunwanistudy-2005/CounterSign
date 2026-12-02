@@ -9,9 +9,9 @@ from packages.application import consent
 from packages.domain.disputes import Stage
 from packages.domain.release import Tier
 from packages.storage.models import Dispute, LedgerEntry, Order, PayoutHold, Transfer
-from tests.conftest import World, with_settings
 from tests.integration.test_sale import open_file
 from tests.support.models import ScriptedModel
+from tests.support.world import World, with_settings
 
 pytestmark = pytest.mark.integration
 CARD = "pm_card_createDispute"

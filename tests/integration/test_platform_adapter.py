@@ -7,7 +7,7 @@ from infra.seed.__main__ import DemoAccounts, DemoCatalog
 from integrations.zyrelyx_style.connector import send_orders, sync_catalog
 from integrations.zyrelyx_style.ports import OrderNotice
 from packages.storage.models import Creator
-from tests.conftest import World
+from tests.support.world import World
 
 pytestmark = pytest.mark.integration
 

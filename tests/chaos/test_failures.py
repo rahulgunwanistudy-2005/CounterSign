@@ -12,9 +12,9 @@ from packages.domain.disputes import Stage
 from packages.storage import outbox
 from packages.storage.models import Dispute, LedgerEntry, Order, WebhookEvent
 from packages.stripe_adapter.gateway import StripeTransient
-from tests.conftest import World, with_settings
 from tests.integration.test_disputes import STAGES, dispute_entries, dispute_of
 from tests.integration.test_sale import open_file
+from tests.support.world import World, with_settings
 
 pytestmark = pytest.mark.chaos
 CARD = "pm_card_createDispute"

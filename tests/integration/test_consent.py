@@ -8,8 +8,8 @@ from packages.domain.consent import ConsentLevel
 from packages.ledger.receipt import verify_receipt
 from packages.protocols import ap2
 from packages.storage.models import Order
-from tests.conftest import World, with_settings
 from tests.support.authenticator import SoftAuthenticator
+from tests.support.world import World, with_settings
 
 pytestmark = pytest.mark.integration
 

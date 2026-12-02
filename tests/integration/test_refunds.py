@@ -6,9 +6,9 @@ from sqlalchemy import func, select
 
 from packages.application import refunds
 from packages.storage.models import AgentRequest, Order, PayoutHold, Refund, Transfer
-from tests.conftest import World
 from tests.integration.test_sale import open_file
 from tests.support.models import ScriptedModel
+from tests.support.world import World
 
 pytestmark = pytest.mark.integration
 
