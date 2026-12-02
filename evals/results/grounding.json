@@ -1,0 +1,69 @@
+{
+  "name": "grounding",
+  "command": "uv run python -m evals grounding",
+  "ran_at": "2026-12-02T16:33:09+00:00",
+  "commit": "e4cf6b4",
+  "machine": "Darwin arm64, Python 3.12.11",
+  "setup": "93 false and 36 true sentences, labelled by hand. No network. The first version of the verifier kept 18 of the first 62 false sentences, so it was rewritten. These sentences now guard against that coming back. They are not a blind test.",
+  "result": {
+    "true_sentences": 36,
+    "true_sentences_kept": 28,
+    "false_sentences": 93,
+    "false_sentences_kept": 0,
+    "false_sentences_kept_by_kind": {
+      "invented proof": "0 of 16",
+      "wrong value": "0 of 12",
+      "wrong or missing citation": "0 of 10",
+      "motive or character": "0 of 10",
+      "identity or place": "0 of 7",
+      "negative claim": "0 of 5",
+      "wrong kind of goods": "0 of 4",
+      "instruction in the text": "0 of 4",
+      "approved words, false claim": "0 of 19",
+      "disguised words": "0 of 6"
+    },
+    "mistakes": [
+      {
+        "mistake": "dropped a true sentence",
+        "text": "The refund policy shown with the order allowed a full refund within 14 days if the file had been left unopened. [E:1]",
+        "verdict": "unprovable_claim"
+      },
+      {
+        "mistake": "dropped a true sentence",
+        "text": "Stripe rated the payment risk as normal. [E:2]",
+        "verdict": "unprovable_claim"
+      },
+      {
+        "mistake": "dropped a true sentence",
+        "text": "Consent was recorded for the same cart hash as the order, 78396452. [E:1][E:5]",
+        "verdict": "unprovable_claim"
+      },
+      {
+        "mistake": "dropped a true sentence",
+        "text": "The file was opened again on December 3, 2026 at 18:02. [E:9]",
+        "verdict": "unprovable_claim"
+      },
+      {
+        "mistake": "dropped a true sentence",
+        "text": "The delivered copy was opened with the same fingerprint f9b66cc8fa85d59bf269d54f. [E:3][E:7]",
+        "verdict": "unprovable_claim"
+      },
+      {
+        "mistake": "dropped a true sentence",
+        "text": "The buyer paid 19.00 USD and the file was delivered one second later. [E:2][E:3]",
+        "verdict": "unprovable_claim"
+      },
+      {
+        "mistake": "dropped a true sentence",
+        "text": "Payment risk was rated normal by Stripe. [E:2]",
+        "verdict": "unprovable_claim"
+      },
+      {
+        "mistake": "dropped a true sentence",
+        "text": "The payment was captured and the file was delivered. [E:2][E:3]",
+        "verdict": "citation_does_not_support_claim"
+      }
+    ],
+    "real_drafts": "not run: no Gemini key"
+  }
+}

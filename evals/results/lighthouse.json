@@ -1,0 +1,25 @@
+{
+  "name": "lighthouse",
+  "command": "uv run python -m evals lighthouse",
+  "ran_at": "2026-12-02T16:37:46+00:00",
+  "commit": "e4cf6b4",
+  "machine": "Darwin arm64, Python 3.12.11",
+  "setup": "lighthouse@13.6.0, mobile settings with slowed network and CPU, production build at http://localhost:3000.",
+  "result": {
+    "/": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100
+    },
+    "/demo": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100
+    },
+    "/r/[id]": {
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100
+    }
+  }
+}

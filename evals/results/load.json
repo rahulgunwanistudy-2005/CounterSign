@@ -1,0 +1,28 @@
+{
+  "name": "load",
+  "command": "uv run python -m evals load",
+  "ran_at": "2026-12-02T16:35:43+00:00",
+  "commit": "e4cf6b4",
+  "machine": "Darwin arm64, Python 3.12.11",
+  "setup": "One API process and a local Stripe simulator on one laptop, 10 agents at once, 20s each. This is not the hosted tier.",
+  "result": {
+    "acp_checkout": {
+      "requests": 1670,
+      "requests_per_second": 82.6,
+      "p50_ms": 108.9,
+      "p95_ms": 261.1,
+      "slowest_ms": 509.8,
+      "checks_passed": 1670,
+      "checks_failed": 0
+    },
+    "mcp_search": {
+      "requests": 10560,
+      "requests_per_second": 527.7,
+      "p50_ms": 13.5,
+      "p95_ms": 57.1,
+      "slowest_ms": 308.1,
+      "checks_passed": 10560,
+      "checks_failed": 0
+    }
+  }
+}
