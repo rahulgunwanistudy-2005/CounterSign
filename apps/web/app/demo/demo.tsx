@@ -215,7 +215,7 @@ export function Demo() {
       <div className="stack">
         <h1>See a sale, a chargeback and the reply</h1>
         <p className="lede">
-          A real agent shops here over MCP. Everything below is written to a signed ledger as it
+          An agent shops here over MCP. Everything below is written to a signed ledger as it
           happens.
         </p>
       </div>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Ledger } from "@/components/ledger";
 import { Hash, Loaded, Loading } from "@/components/states";
 import { API, type Dispute, type Entry } from "@/lib/api";
-import { DISPUTE_REASON, money, STATUS, time, words } from "@/lib/format";
+import { DISPUTE_REASON, EVIDENCE, money, STATUS, time, words } from "@/lib/format";
 import { useLive } from "@/lib/use-live";
 
 interface Sentence {
@@ -145,11 +145,14 @@ export function DisputePage({ id }: { id: string }) {
                     </p>
                     <ol className="tight">
                       {plan.ranked.map((item) => (
-                        <li key={item.item}>{words(item.item)}</li>
+                        <li key={item.item}>{EVIDENCE[item.item] ?? words(item.item)}</li>
                       ))}
                     </ol>
                     {dispute.missing.length > 0 && (
-                      <p>Missing: {dispute.missing.map(words).join(", ")}</p>
+                      <p>
+                        Missing:{" "}
+                        {dispute.missing.map((item) => EVIDENCE[item] ?? words(item)).join(", ")}
+                      </p>
                     )}
                   </div>
                 )}
@@ -158,7 +161,7 @@ export function DisputePage({ id }: { id: string }) {
                     <h2>Files at Stripe</h2>
                     {Object.entries(dispute.files).map(([name, file]) => (
                       <p key={name}>
-                        {words(name)}
+                        {EVIDENCE[name] ?? words(name)}
                         <br />
                         <Hash value={file} />
                       </p>

@@ -44,6 +44,24 @@ export const METHOD: Record<string, string> = {
   ap2: "AP2 wallet mandate",
 };
 
+/** Stripe's evidence fields, named by what we put in them. */
+export const EVIDENCE: Record<string, string> = {
+  product_description: "What was sold",
+  customer_email_address: "Buyer's email",
+  service_date: "Delivery date",
+  access_activity_log: "File opens",
+  receipt: "Receipt",
+  customer_signature: "Buyer consent proof",
+  service_documentation: "Delivery proof",
+  refund_policy_disclosure: "Refund policy shown",
+  refund_refusal_explanation: "Why no refund was due",
+  duplicate_charge_explanation: "Why this is not a duplicate",
+  cancellation_policy_disclosure: "Cancellation policy shown",
+  cancellation_rebuttal: "Reply to the cancellation claim",
+  uncategorized_text: "Closing text",
+  uncategorized_file: "Full evidence packet",
+};
+
 export const TIER: Record<string, string> = {
   T0: "Pays after 24 hours",
   T1: "Pays after 3 days",
