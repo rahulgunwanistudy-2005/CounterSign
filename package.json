@@ -2,10 +2,15 @@
   "name": "countersign",
   "private": true,
   "packageManager": "pnpm@10.30.3",
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "check:web": "pnpm -r typecheck && pnpm --filter @countersign/web lint && pnpm --filter @countersign/verify test",
+    "check:web": "prettier --check \"apps/web/**/*.{ts,tsx,css}\" \"packages/ts-sdk/**/*.ts\" && pnpm -r typecheck && pnpm --filter @countersign/web lint && pnpm --filter @countersign/verify test",
     "build:web": "pnpm --filter @countersign/web build",
     "e2e": "pnpm --filter @countersign/web e2e"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
   }
 }

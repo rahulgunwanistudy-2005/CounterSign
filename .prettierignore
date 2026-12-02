@@ -1,0 +1,11 @@
+.next
+node_modules
+pnpm-lock.yaml
+**/api-types.ts
+**/openapi.json
+**/fixture.json
+.claude
+*.md
+.venv
+packages/protocols
+evals/results
