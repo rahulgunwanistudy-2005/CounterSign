@@ -4,11 +4,13 @@ x-backend: &backend
   build:
     context: .
     dockerfile: infra/Dockerfile
-  environment:
-    DATABASE_URL: postgresql://countersign:${POSTGRES_PASSWORD:-local-countersign}@db:5432/countersign
-  depends_on:
-    db:
-      condition: service_healthy
+
+x-backend-environment: &environment
+  DATABASE_URL: postgresql://countersign:${POSTGRES_PASSWORD:-local-countersign}@db:5432/countersign
+  STRIPE_API_BASE: http://stripe:12111
+  COUNTERSIGN_DEMO_MODE: "true"
+  # One policy day takes twenty seconds, so payouts can be watched.
+  COUNTERSIGN_SECONDS_PER_POLICY_DAY: "20"
 
 services:
   db:
@@ -24,28 +26,50 @@ services:
       retries: 15
     volumes:
       - postgres-data:/var/lib/postgresql/data
+
+  # Stands in for Stripe test mode, so nothing here needs a key.
+  stripe:
+    <<: *backend
+    command:
+      - python
+      - -m
+      - tools.stripe_simulator
+      - --host=0.0.0.0
+      - --webhook=http://api:8000/webhooks/stripe
+
   api:
     <<: *backend
     environment:
-      DATABASE_URL: postgresql://countersign:${POSTGRES_PASSWORD:-local-countersign}@db:5432/countersign
+      <<: *environment
       COUNTERSIGN_BOOTSTRAP_DB: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+      stripe:
+        condition: service_started
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=4).close()"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/ready', timeout=4)"]
       interval: 3s
       timeout: 5s
       retries: 15
+
   worker:
     <<: *backend
     command: ["python", "-m", "apps.worker.main"]
+    environment: *environment
     depends_on:
       api:
         condition: service_healthy
+
   web:
     build:
       context: .
       dockerfile: infra/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
     ports:
       - "127.0.0.1:3000:3000"
 
