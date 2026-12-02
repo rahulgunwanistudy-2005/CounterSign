@@ -5,7 +5,7 @@ setup:            ## Install everything from the lockfiles
 	pnpm install --frozen-lockfile
 
 keygen:           ## Print a new master seed for a deployment
-	@uv run -q python -c "import base64, secrets; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b'=').decode())"
+	@uv run -q python -m tools.keygen
 
 dev:              ## Database setup, Stripe simulator, API, worker and website
 	uv run python -m tools.dev
