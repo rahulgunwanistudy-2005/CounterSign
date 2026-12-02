@@ -1,6 +1,9 @@
 """The only module that talks to Stripe. Every write carries an idempotency key."""
 
+import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from io import BytesIO
 from typing import Any, Protocol
 
 import stripe
@@ -8,6 +11,7 @@ import stripe
 # Accepting shared payment tokens needs Stripe's public preview version.
 SPT_API_VERSION = "2026-09-30.preview"
 TIMEOUT_SECONDS = 20
+RETRY_DELAYS = (0.25, 1.0)
 
 
 class StripeTransient(Exception):
@@ -65,7 +69,7 @@ class StripeGateway:
             secret_key,
             base_addresses={"api": api_base, "files": api_base.replace("//api.", "//files.")},
             http_client=stripe.HTTPXClient(timeout=TIMEOUT_SECONDS),
-            max_network_retries=2,
+            max_network_retries=0,
         )
 
     async def charge(self, request: ChargeRequest) -> Payment:
@@ -85,7 +89,7 @@ class StripeGateway:
         else:
             params["payment_method"] = request.payment_token
             params["automatic_payment_methods"] = {"enabled": True, "allow_redirects": "never"}
-        intent = await _call(self._client.v1.payment_intents.create_async(params, options))
+        intent = await _call(lambda: self._client.v1.payment_intents.create_async(params, options))
         if intent["status"] != "succeeded":
             raise CardDeclined("The card needs a step this checkout cannot run", intent["status"])
         charge = intent["latest_charge"]
@@ -98,7 +102,7 @@ class StripeGateway:
 
     async def refund(self, charge_id: str, amount: int, *, key: str) -> str:
         refund = await _call(
-            self._client.v1.refunds.create_async(
+            lambda: self._client.v1.refunds.create_async(
                 {"charge": charge_id, "amount": amount}, {"idempotency_key": key}
             )
         )
@@ -108,7 +112,7 @@ class StripeGateway:
         self, *, charge_id: str, account: str, amount: int, currency: str, order_id: str, key: str
     ) -> str:
         transfer = await _call(
-            self._client.v1.transfers.create_async(
+            lambda: self._client.v1.transfers.create_async(
                 {
                     "amount": amount,
                     "currency": currency,
@@ -124,7 +128,7 @@ class StripeGateway:
 
     async def reverse_transfer(self, transfer_id: str, amount: int, *, key: str) -> str:
         reversal = await _call(
-            self._client.v1.transfers.reversals.create_async(
+            lambda: self._client.v1.transfers.reversals.create_async(
                 transfer_id, {"amount": amount}, {"idempotency_key": key}
             )
         )
@@ -132,10 +136,10 @@ class StripeGateway:
 
     async def upload_evidence(self, name: str, content: bytes, *, key: str) -> str:
         upload = await _call(
-            self._client.v1.files.create_async(
+            lambda: self._client.v1.files.create_async(
                 {
                     "purpose": "dispute_evidence",
-                    "file": (name, content, "application/pdf"),
+                    "file": _NamedFile(name, content),
                 },
                 {"idempotency_key": key},
             )
@@ -145,14 +149,27 @@ class StripeGateway:
     async def submit_evidence(self, dispute_id: str, evidence: dict[str, str], *, key: str) -> str:
         params: Any = {"evidence": evidence, "submit": True}
         dispute = await _call(
-            self._client.v1.disputes.update_async(dispute_id, params, {"idempotency_key": key})
+            lambda: self._client.v1.disputes.update_async(
+                dispute_id, params, {"idempotency_key": key}
+            )
         )
         return str(dispute["status"])
 
 
-async def _call(pending: Any) -> Any:
+async def _call(request: Callable[[], Awaitable[Any]]) -> dict[str, Any]:
+    """Run a request, waiting out short outages. Safe because every write has a key."""
+    for delay in RETRY_DELAYS:
+        try:
+            return await _once(request)
+        except StripeTransient:
+            await asyncio.sleep(delay)
+    return await _once(request)
+
+
+async def _once(request: Callable[[], Awaitable[Any]]) -> dict[str, Any]:
     try:
-        return await pending
+        reply: dict[str, Any] = (await request()).to_dict()
+        return reply
     except stripe.CardError as exc:
         raise CardDeclined(exc.user_message or "The card was declined", exc.code or "") from exc
     except (stripe.RateLimitError, stripe.APIConnectionError) as exc:
@@ -161,6 +178,14 @@ async def _call(pending: Any) -> Any:
         if exc.http_status is None or exc.http_status >= 500 or exc.http_status == 409:
             raise StripeTransient(type(exc).__name__) from exc
         raise StripeRejected(exc.user_message or str(exc), exc.code or "") from exc
+
+
+class _NamedFile(BytesIO):
+    """The Stripe library takes file uploads as a readable object with a name."""
+
+    def __init__(self, name: str, content: bytes) -> None:
+        super().__init__(content)
+        self.name = name
 
 
 def parse_event(payload: bytes, signature: str, secret: str) -> dict[str, Any] | None:

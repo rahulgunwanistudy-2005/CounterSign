@@ -29,6 +29,7 @@ from packages.llm import tasks
 from packages.llm.port import ModelUnavailable
 from packages.storage.models import Dispute, LedgerEntry, Order
 from packages.storage.outbox import enqueue
+from packages.stripe_adapter.gateway import StripeRejected
 
 tracer = trace.get_tracer(__name__)
 PIPELINE_JOB = "dispute.pipeline"
@@ -106,16 +107,25 @@ async def run_pipeline(app: App, payload: dict[str, Any]) -> None:
     while True:
         dispute, order = await _load(app, dispute_id)
         step = _STEPS.get(Stage(dispute.stage))
-        if step is None or not is_open(dispute.status):
+        closed = not is_open(dispute.status)
+        # A dispute can close right after our submission, before we saved that we sent it.
+        # Repeating the call with its idempotency key returns the saved answer.
+        if step is None or (closed and step is not _submit):
             return
-        if step is _submit and (wait_until := _submit_at(app, dispute)) > app.now():
+        wait_until = _submit_at(app, dispute)
+        if step is _submit and not closed and wait_until > app.now():
             await _continue_later(app, dispute, wait_until)
             return
         with tracer.start_as_current_span(
             f"dispute.{step.__name__.strip('_')}",
             attributes={"dispute.id": dispute.id, "order.id": order.id},
         ):
-            await step(app, dispute, order)
+            try:
+                await step(app, dispute, order)
+            except StripeRejected:
+                if closed:
+                    return
+                raise
 
 
 def _submit_at(app: App, dispute: Dispute) -> datetime:

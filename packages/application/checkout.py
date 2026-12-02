@@ -196,7 +196,7 @@ def _require_open(session: CheckoutSession) -> None:
         raise CheckoutError("conflict", f"This checkout is {session.status}", status=409)
 
 
-async def signed_checkout(app: App, session: CheckoutSession) -> str:
+def signed_checkout(app: App, session: CheckoutSession) -> str:
     """The merchant-signed JWT an AP2 trusted surface shows to the buyer."""
     cart = to_cart(session).to_payload()
     return ap2.sign_checkout(

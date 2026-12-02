@@ -502,6 +502,11 @@ def upgrade() -> None:
     )
     op.execute(APPEND_ONLY)
     for table in ("ledger_entry", "ledger_checkpoint"):
+        # Row triggers do not fire for TRUNCATE, so it needs its own.
+        op.execute(
+            f"CREATE TRIGGER no_truncate BEFORE TRUNCATE ON {SCHEMA}.{table} "
+            f"FOR EACH STATEMENT EXECUTE FUNCTION {SCHEMA}.refuse_change()"
+        )
         op.execute(
             f"CREATE TRIGGER append_only BEFORE UPDATE OR DELETE ON {SCHEMA}.{table} "
             f"FOR EACH ROW EXECUTE FUNCTION {SCHEMA}.refuse_change()"
