@@ -93,3 +93,36 @@ omit = ["packages/protocols/acp_models.py"]
 
 [tool.uv]
 package = false
+
+[tool.importlinter]
+root_packages = ["packages", "apps", "tools"]
+
+[[tool.importlinter.contracts]]
+name = "Layers only import downwards"
+type = "layers"
+layers = [
+    "apps",
+    "packages.application",
+    "packages.llm | packages.storage | packages.stripe_adapter",
+    "packages.evidence",
+    "packages.domain",
+    "packages.ledger",
+]
+
+[[tool.importlinter.contracts]]
+name = "Money rules never see a model, a database or Stripe"
+type = "forbidden"
+source_modules = ["packages.domain", "packages.ledger", "packages.evidence"]
+forbidden_modules = [
+    "packages.llm",
+    "packages.storage",
+    "packages.stripe_adapter",
+    "packages.application",
+]
+allow_indirect_imports = false
+
+[[tool.importlinter.contracts]]
+name = "Product code never depends on the Stripe simulator"
+type = "forbidden"
+source_modules = ["packages", "apps"]
+forbidden_modules = ["tools"]
