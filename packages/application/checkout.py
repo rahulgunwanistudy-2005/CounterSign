@@ -299,7 +299,7 @@ def _check_mandate(app: App, mandate: str | None, cart_hash: str) -> dict[str, A
             mandate,
             merchant_key=app.settings.ap2_key,
             issuer=app.settings.api_url,
-            trusted_issuers=app.settings.ap2_trusted_issuers,
+            trusted_issuers=app.settings.trusted_wallets,
             cart_hash=cart_hash,
             now=app.now(),
         )

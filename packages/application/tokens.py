@@ -17,12 +17,15 @@ class TokenKind(StrEnum):
     BUYER = "buyer"
     # One file, ten minutes.
     DOWNLOAD = "download"
+    # A demo puzzle the browser solves before it may start a run.
+    PUZZLE = "puzzle"
 
 
 LIFETIME = {
     TokenKind.ORDER: timedelta(days=60),
     TokenKind.BUYER: timedelta(days=60),
     TokenKind.DOWNLOAD: timedelta(minutes=10),
+    TokenKind.PUZZLE: timedelta(minutes=5),
 }
 
 

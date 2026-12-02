@@ -12,6 +12,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from packages.ledger.canonical import b64url_decode
 from packages.ledger.keys import KeyRing, PublicKey, SigningKey
+from packages.protocols.ap2 import public_jwk
 
 _DEV_SEED = "Y291bnRlcnNpZ24tbG9jYWwtZGV2ZWxvcG1lbnQtISE"
 STRIPE_API = "https://api.stripe.com"
@@ -50,6 +51,8 @@ class Settings(BaseSettings):
     platform_fee_bps: int = 1000
     seconds_per_policy_day: float = 86_400
     demo_mode: bool = False
+    # Name of the header our host sets to the real client address. Empty means no proxy.
+    client_ip_header: str = ""
     demo_orders_per_day: int = 300
     dispute_buffer_hours: int = 24
     # Stripe test mode decides a dispute from this magic text. It is a simulation, and every
@@ -88,10 +91,23 @@ class Settings(BaseSettings):
 
     @cached_property
     def ap2_key(self) -> ec.EllipticCurvePrivateKey:
+        return self._p256("ap2")
+
+    def _p256(self, purpose: str) -> ec.EllipticCurvePrivateKey:
         # The P-256 order is just under 2**256, so reduce into range and avoid zero.
         order = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
-        scalar = int.from_bytes(self._derive("ap2")) % (order - 1) + 1
+        scalar = int.from_bytes(self._derive(purpose)) % (order - 1) + 1
         return ec.derive_private_key(scalar, ec.SECP256R1())
+
+    @cached_property
+    def demo_wallet_key(self) -> ec.EllipticCurvePrivateKey:
+        """The demo's stand-in for a buyer's wallet. Trusted only in demo mode."""
+        return self._p256("demo-wallet")
+
+    @property
+    def trusted_wallets(self) -> list[dict[str, str]]:
+        demo = [public_jwk(self.demo_wallet_key)] if self.demo_mode else []
+        return [*self.ap2_trusted_issuers, *demo]
 
     @cached_property
     def token_secret(self) -> bytes:
