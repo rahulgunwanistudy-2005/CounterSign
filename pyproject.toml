@@ -55,7 +55,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query", 
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "ASYNC110", "ASYNC240"]
-"evals/**" = ["S"]
+"evals/**" = ["S", "ASYNC2"]
 "tools/**" = ["S"]
 "infra/**" = ["S"]
 
