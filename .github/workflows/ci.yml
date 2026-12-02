@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: countersign
+          POSTGRES_PASSWORD: countersign-ci
+          POSTGRES_DB: countersign
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U countersign"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://countersign:countersign-ci@127.0.0.1:5432/countersign
+      COUNTERSIGN_TEST_DATABASE_URL: postgresql://countersign:countersign-ci@127.0.0.1:5432/countersign
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.12"
+      - run: make setup
+      - run: uv run alembic upgrade head
+      - run: make check
+      - run: docker build -f infra/Dockerfile .
+
+  web:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm check:web
+      - run: pnpm build:web
+      - name: Smoke-test the production server
+        shell: bash
+        run: |
+          pnpm --filter @countersign/web start --hostname 127.0.0.1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ |
+            jq -e '.service == "countersign-web" and .status == "ok"'

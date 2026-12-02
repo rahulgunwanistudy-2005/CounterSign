@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: countersign-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infra/Dockerfile
+    dockerContext: .
+    healthCheckPath: /ready
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: COUNTERSIGN_BOOTSTRAP_DB
+        value: "1"
+      - key: RUN_EMBEDDED_WORKER
+        value: "1"

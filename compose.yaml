@@ -1,0 +1,53 @@
+name: countersign
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: infra/Dockerfile
+  environment:
+    DATABASE_URL: postgresql://countersign:${POSTGRES_PASSWORD:-local-countersign}@db:5432/countersign
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: countersign
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-countersign}
+      POSTGRES_DB: countersign
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U countersign -d countersign"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+  api:
+    <<: *backend
+    environment:
+      DATABASE_URL: postgresql://countersign:${POSTGRES_PASSWORD:-local-countersign}@db:5432/countersign
+      COUNTERSIGN_BOOTSTRAP_DB: "1"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=4).close()"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+  worker:
+    <<: *backend
+    command: ["python", "-m", "apps.worker.main"]
+    depends_on:
+      api:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: infra/web.Dockerfile
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  postgres-data:
