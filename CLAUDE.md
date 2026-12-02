@@ -4,7 +4,7 @@ CounterSign records consent and delivery for digital goods sold through buyer ag
 
 ## Sprint rules
 
-- Build core application code, creative work and prompts during Dec 1–7, 2026. Credit third-party dependencies and external work.
+- Build core application code, creative work and prompts during Dec 1 to 7, 2026. Credit third-party dependencies and external work.
 - Publish only measured results with a reproduction command. For the final entry, use the Dec 7, 09:00 IST submission target and Dec 7, 10:30 IST deadline.
 - Accept only Stripe test credentials. Label the simulated issuer decision **Stripe test-mode simulated outcome** on every surface that reports it.
 - Only deterministic policy may authorize refunds, transfers or inclusion of evidence. Model output and agent text carry untrusted provenance.
@@ -13,16 +13,16 @@ CounterSign records consent and delivery for digital goods sold through buyer ag
 
 ## Architecture and commands
 
-- `apps/api` serves FastAPI. `apps/worker` consumes durably queued Postgres jobs. `packages/storage` holds the shared database boundary. `apps/web` is reserved for the Next.js App Router frontend.
-- `make setup` syncs Python tooling. `make check` runs lint, strict type checking and backend tests. `make dev` starts the local API, worker and database. `make demo` enqueues the Gate 0 probe.
-- The API reports process health at `/health` and checks the database at `/ready`. Deployment and secret setup are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- `apps/api` serves FastAPI (ACP, MCP, shop, console, webhooks). `apps/worker` runs jobs from Postgres. `apps/web` is the Next.js site. `packages/domain` holds the money rules and does no I/O. Layers are enforced by import-linter. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- `make setup` installs. `make dev` runs everything locally with a Stripe simulator. `make check` runs lint, types, tests and the site build. `make e2e` runs browser tests. `make evals` rewrites every published number.
+- The API reports process health at `/health` and checks the database at `/ready`. Deployment is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Decisions are in [docs/adr](docs/adr).
 
-## Gate 0 status
+## Status (Dec 2)
 
-- The local checkout started empty and already points to `rahulgunwanistudy-2005/CounterSign`.
-- Public push, cloud deployment and paid resources require Rahul's approval. Stripe test credentials, Gemini credentials and hosted database access are pending. Configure secrets through the hosts.
-- The four official design skills and ACP 2026-04-17 specs are installed as hash-verified snapshots from pinned upstream revisions. The exact community design-pack clone is blocked by GitHub DNS. Install that pack before adding UI components.
-- Gate 0 requires green hosted CI and live host verification. The local checks passed for lint, formatting, Python compilation, configuration parsing and direct web route execution. Package registry and database access block the full runtime checks. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Built and checked on one laptop: every part of gates 0 to 5 that needs no outside account.
+- Waiting on Rahul: push approval, Stripe sandbox key, Gemini key, Supabase, Render, Vercel, the video and the Devpost entry.
+- Not yet run anywhere: hosted CI, Docker image builds, live Stripe, live Gemini.
+- Not built, by decision: UCP checkout (profile only), model function calling (ADR 7), nightly wipe (ADR 9).
 
 ## Gate sequence
 
