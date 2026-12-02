@@ -1,3 +1,4 @@
+# One free service runs the API and the job worker in a single process.
 services:
   - type: web
     name: countersign-api
@@ -8,9 +9,36 @@ services:
     healthCheckPath: /ready
     autoDeployTrigger: checksPass
     envVars:
-      - key: DATABASE_URL
-        sync: false
+      - key: COUNTERSIGN_ENVIRONMENT
+        value: production
       - key: COUNTERSIGN_BOOTSTRAP_DB
         value: "1"
-      - key: RUN_EMBEDDED_WORKER
-        value: "1"
+      - key: COUNTERSIGN_EMBEDDED_WORKER
+        value: "true"
+      - key: COUNTERSIGN_DEMO_MODE
+        value: "true"
+      - key: COUNTERSIGN_SECONDS_PER_POLICY_DAY
+        value: "20"
+      # Render's edge sets this header, so a caller cannot choose it.
+      - key: COUNTERSIGN_CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: COUNTERSIGN_API_URL
+        sync: false
+      - key: COUNTERSIGN_WEB_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: COUNTERSIGN_MASTER_SEED
+        sync: false
+      - key: COUNTERSIGN_AGENT_KEYS
+        sync: false
+      - key: COUNTERSIGN_ADMIN_TOKEN
+        generateValue: true
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
