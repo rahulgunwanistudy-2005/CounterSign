@@ -96,6 +96,8 @@ class RefundView(BaseModel):
 
 class AgentRequestView(BaseModel):
     id: str
+    order_id: str
+    agent: str | None
     text: str
     extracted: dict[str, Any] | None
     extractor: str
@@ -135,6 +137,9 @@ class OrderSummary(BaseModel):
     status: str
     consent: str
     tier: str | None
+    reasons: list[str]
+    policy_release_at: datetime | None
+    paid_at: datetime | None
     created_at: datetime
 
 
@@ -177,6 +182,7 @@ class ConsoleView(BaseModel):
     seconds_per_policy_day: float
     orders: list[OrderSummary]
     disputes: list[DisputeSummary]
+    requests: list[AgentRequestView]
 
 
 class SpanView(BaseModel):
@@ -317,6 +323,9 @@ async def _summaries(db: AsyncSession, orders: Sequence[Order]) -> list[OrderSum
                 status=order.status,
                 consent=ConsentLevel(consents.get(order.id, 0)).label,
                 tier=Tier(hold.tier).name if hold else None,
+                reasons=hold.reasons if hold else [],
+                policy_release_at=hold.policy_release_at if hold else None,
+                paid_at=order.paid_at,
                 created_at=order.created_at,
             )
         )
@@ -333,6 +342,21 @@ def _dispute_summary(dispute: Dispute, currency: str) -> DisputeSummary:
         status=dispute.status,
         stage=dispute.stage,
         opened_at=dispute.opened_at,
+    )
+
+
+def _request(row: AgentRequest) -> AgentRequestView:
+    return AgentRequestView(
+        id=row.id,
+        order_id=row.order_id,
+        agent=row.agent_name,
+        text=row.raw_text,
+        extracted=row.extracted,
+        extractor=row.extractor,
+        outcome=row.outcome,
+        reasons=row.reasons,
+        amount=row.amount,
+        at=row.created_at,
     )
 
 
@@ -387,19 +411,7 @@ async def order(db: AsyncSession, row: Order) -> OrderView:
             RefundView(amount=item.amount, reason=item.reason, at=item.created_at)
             for item in refunds
         ],
-        requests=[
-            AgentRequestView(
-                id=item.id,
-                text=item.raw_text,
-                extracted=item.extracted,
-                extractor=item.extractor,
-                outcome=item.outcome,
-                reasons=item.reasons,
-                amount=item.amount,
-                at=item.created_at,
-            )
-            for item in requests
-        ],
+        requests=[_request(item) for item in requests],
         files=await files(db, row.id),
         access_count=accesses or 0,
         disputes=[_dispute_summary(item, row.currency) for item in disputes],
@@ -443,6 +455,13 @@ async def console(db: AsyncSession, app: App, limit: int = 40) -> ConsoleView:
             .limit(limit)
         )
     ).all()
+    requests = await db.scalars(
+        select(AgentRequest)
+        .join(Order, AgentRequest.order_id == Order.id)
+        .where(*recent)
+        .order_by(AgentRequest.created_at.desc())
+        .limit(limit)
+    )
     paid, paid_amount = (
         await db.execute(
             select(func.count(), func.coalesce(func.sum(Order.amount - Order.refunded), 0)).where(
@@ -470,6 +489,7 @@ async def console(db: AsyncSession, app: App, limit: int = 40) -> ConsoleView:
         seconds_per_policy_day=app.settings.seconds_per_policy_day,
         orders=await _summaries(db, orders),
         disputes=[_dispute_summary(item, currency) for item, currency in disputes],
+        requests=[_request(item) for item in requests],
     )
 
 
