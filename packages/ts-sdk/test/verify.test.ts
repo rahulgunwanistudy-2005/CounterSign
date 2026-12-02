@@ -48,7 +48,11 @@ describe("receipt", () => {
       "entry-1",
     ],
     ["a swapped proof", (f) => void (f.receipt.entries[0]!.proof = []), "entry-1"],
-    ["a checkpoint for another chain", (f) => void (f.receipt.checkpoint!.chain = "cr_x"), "checkpoint"],
+    [
+      "a checkpoint for another chain",
+      (f) => void (f.receipt.checkpoint!.chain = "cr_x"),
+      "checkpoint",
+    ],
     ["a stronger consent label", (f) => void (f.receipt.consent!.proof.nonce = "AAAA"), "passkey"],
     ["an unknown signer", (f) => void (f.keys.keys = []), "receipt"],
     [

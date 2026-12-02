@@ -196,7 +196,10 @@ export async function verifyChain(
 ): Promise<ChainResult> {
   let previous = GENESIS;
   for (const [index, link] of skeleton.links.entries()) {
-    const fail = (problem: string) => ({ checked: index, problem: `Entry ${index + 1}: ${problem}` });
+    const fail = (problem: string) => ({
+      checked: index,
+      problem: `Entry ${index + 1}: ${problem}`,
+    });
     if (link.seq !== index + 1) return fail("a number is missing");
     if (link.prev_hash !== previous) return fail("it does not follow the one before it");
     const error = await linkError(link, keys);
