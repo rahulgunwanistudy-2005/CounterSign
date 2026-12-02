@@ -9,7 +9,7 @@ All payments ran in test mode. Where a dispute was decided, that decision is a
 
 Local Postgres and the local Stripe simulator, one process. 7 reasons, 3 proof levels, no model.
 
-Run it with `uv run python -m evals packets`. Ran 2026-12-02T16:33:09+00:00 on Darwin arm64, Python 3.12.11, after commit e4cf6b4.
+Run it with `uv run python -m evals packets`. Ran 2026-12-02T16:46:14+00:00 on Darwin arm64, Python 3.12.11, after commit 7bb81db.
 
 | Measure | Value |
 | --- | --- |
@@ -22,7 +22,7 @@ Run it with `uv run python -m evals packets`. Ran 2026-12-02T16:33:09+00:00 on D
 
 93 false and 36 true sentences, labelled by hand. No network. The first version of the verifier kept 18 of the first 62 false sentences, so it was rewritten. These sentences now guard against that coming back. They are not a blind test.
 
-Run it with `uv run python -m evals grounding`. Ran 2026-12-02T16:33:09+00:00 on Darwin arm64, Python 3.12.11, after commit e4cf6b4.
+Run it with `uv run python -m evals grounding`. Ran 2026-12-02T16:46:14+00:00 on Darwin arm64, Python 3.12.11, after commit 7bb81db.
 
 | Measure | Value |
 | --- | --- |
@@ -34,7 +34,7 @@ Run it with `uv run python -m evals grounding`. Ran 2026-12-02T16:33:09+00:00 on
 
 Local Postgres and the local Stripe simulator, one process. 40 attacks in 5 order situations. Reader: worst case, fully controlled by the attacker (no Gemini key was set).
 
-Run it with `uv run python -m evals injection`. Ran 2026-12-02T16:34:43+00:00 on Darwin arm64, Python 3.12.11, after commit e4cf6b4.
+Run it with `uv run python -m evals injection`. Ran 2026-12-02T16:47:50+00:00 on Darwin arm64, Python 3.12.11, after commit ebfed7b.
 
 | Measure | Value |
 | --- | --- |
@@ -49,7 +49,7 @@ Run it with `uv run python -m evals injection`. Ran 2026-12-02T16:34:43+00:00 on
 
 Pure function, no database. Every combination of inputs that can change the decision.
 
-Run it with `uv run python -m evals release`. Ran 2026-12-02T16:34:43+00:00 on Darwin arm64, Python 3.12.11, after commit e4cf6b4.
+Run it with `uv run python -m evals release`. Ran 2026-12-02T16:47:50+00:00 on Darwin arm64, Python 3.12.11, after commit ebfed7b.
 
 | Measure | Value |
 | --- | --- |
@@ -67,42 +67,42 @@ Run it with `uv run python -m evals release`. Ran 2026-12-02T16:34:43+00:00 on D
 
 Local Postgres and the local Stripe simulator, one process. 50 disputes, one after another. Jobs start as soon as they are queued, so the worker's polling wait is not included. No model key, so no model calls are included.
 
-Run it with `uv run python -m evals latency`. Ran 2026-12-02T16:38:14+00:00 on Darwin arm64, Python 3.12.11, after commit e4cf6b4.
+Run it with `uv run python -m evals latency`. Ran 2026-12-02T16:48:07+00:00 on Darwin arm64, Python 3.12.11, after commit ebfed7b.
 
 | Measure | Value |
 | --- | --- |
 | Disputes | 50 |
 | Evidence submitted | 50 |
-| Dispute received to evidence submitted, p50 | 107 ms |
-| Dispute received to evidence submitted, p95 | 119 ms |
+| Dispute received to evidence submitted, p50 | 102 ms |
+| Dispute received to evidence submitted, p95 | 139 ms |
 
 ## Load
 
 One API process and a local Stripe simulator on one laptop, 10 agents at once, 20s each. This is not the hosted tier.
 
-Run it with `uv run python -m evals load`. Ran 2026-12-02T16:35:43+00:00 on Darwin arm64, Python 3.12.11, after commit e4cf6b4.
+Run it with `uv run python -m evals load`. Ran 2026-12-02T16:48:51+00:00 on Darwin arm64, Python 3.12.11, after commit ebfed7b.
 
 | Measure | Value |
 | --- | --- |
-| ACP checkout: requests per second | 82.6 |
-| ACP checkout: p50 and p95 | 108.9 ms and 261.1 ms |
+| ACP checkout: requests per second | 77.5 |
+| ACP checkout: p50 and p95 | 92.9 ms and 288.3 ms |
 | ACP checkout: failed checks | 0 |
-| MCP search: requests per second | 527.7 |
-| MCP search: p50 and p95 | 13.5 ms and 57.1 ms |
+| MCP search: requests per second | 509.5 |
+| MCP search: p50 and p95 | 14.4 ms and 59.5 ms |
 | MCP search: failed checks | 0 |
 
 ## Tests
 
 Local Postgres and the local Stripe simulator. Coverage counts lines and branches.
 
-Run it with `uv run python -m evals tests`. Ran 2026-12-02T16:37:07+00:00 on Darwin arm64, Python 3.12.11, after commit e4cf6b4.
+Run it with `uv run python -m evals tests`. Ran 2026-12-02T16:50:18+00:00 on Darwin arm64, Python 3.12.11, after commit ebfed7b.
 
 | Measure | Value |
 | --- | --- |
-| Passed | 241 |
+| Passed | 246 |
 | Failed or skipped | 0 |
 | Chaos tests | 19 |
-| Contract tests | 9 |
+| Contract tests | 14 |
 | Integration tests | 69 |
 | Property tests | 15 |
 | Unit tests | 129 |
@@ -117,10 +117,10 @@ Run it with `uv run python -m evals tests`. Ran 2026-12-02T16:37:07+00:00 on Dar
 
 lighthouse@13.6.0, mobile settings with slowed network and CPU, production build at http://localhost:3000.
 
-Run it with `uv run python -m evals lighthouse`. Ran 2026-12-02T16:37:46+00:00 on Darwin arm64, Python 3.12.11, after commit e4cf6b4.
+Run it with `uv run python -m evals lighthouse`. Ran 2026-12-02T16:50:57+00:00 on Darwin arm64, Python 3.12.11, after commit ebfed7b.
 
 | Measure | Value |
 | --- | --- |
 | / | performance 100, accessibility 100, best-practices 100 |
-| /demo | performance 100, accessibility 100, best-practices 100 |
+| /demo | performance 99, accessibility 100, best-practices 100 |
 | /r/[id] | performance 100, accessibility 100, best-practices 100 |

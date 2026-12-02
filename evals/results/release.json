@@ -1,8 +1,8 @@
 {
   "name": "release",
   "command": "uv run python -m evals release",
-  "ran_at": "2026-12-02T16:34:43+00:00",
-  "commit": "e4cf6b4",
+  "ran_at": "2026-12-02T16:47:50+00:00",
+  "commit": "ebfed7b",
   "machine": "Darwin arm64, Python 3.12.11",
   "setup": "Pure function, no database. Every combination of inputs that can change the decision.",
   "result": {

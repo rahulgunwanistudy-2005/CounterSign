@@ -1,15 +1,15 @@
 {
   "name": "latency",
   "command": "uv run python -m evals latency",
-  "ran_at": "2026-12-02T16:38:14+00:00",
-  "commit": "e4cf6b4",
+  "ran_at": "2026-12-02T16:48:07+00:00",
+  "commit": "ebfed7b",
   "machine": "Darwin arm64, Python 3.12.11",
   "setup": "Local Postgres and the local Stripe simulator, one process. 50 disputes, one after another. Jobs start as soon as they are queued, so the worker's polling wait is not included. No model key, so no model calls are included.",
   "result": {
     "disputes": 50,
     "submitted": 50,
-    "p50_ms": 107,
-    "p95_ms": 119,
-    "slowest_ms": 134
+    "p50_ms": 102,
+    "p95_ms": 139,
+    "slowest_ms": 242
   }
 }

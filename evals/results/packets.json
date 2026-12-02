@@ -1,8 +1,8 @@
 {
   "name": "packets",
   "command": "uv run python -m evals packets",
-  "ran_at": "2026-12-02T16:33:09+00:00",
-  "commit": "e4cf6b4",
+  "ran_at": "2026-12-02T16:46:14+00:00",
+  "commit": "7bb81db",
   "machine": "Darwin arm64, Python 3.12.11",
   "setup": "Local Postgres and the local Stripe simulator, one process. 7 reasons, 3 proof levels, no model.",
   "result": {

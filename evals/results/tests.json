@@ -1,12 +1,12 @@
 {
   "name": "tests",
   "command": "uv run python -m evals tests",
-  "ran_at": "2026-12-02T16:37:07+00:00",
-  "commit": "e4cf6b4",
+  "ran_at": "2026-12-02T16:50:18+00:00",
+  "commit": "ebfed7b",
   "machine": "Darwin arm64, Python 3.12.11",
   "setup": "Local Postgres and the local Stripe simulator. Coverage counts lines and branches.",
   "result": {
-    "passed": 241,
+    "passed": 246,
     "failed_or_skipped": 0,
     "suites": {
       "chaos": {
@@ -14,7 +14,7 @@
         "other": 0
       },
       "contract": {
-        "passed": 9,
+        "passed": 14,
         "other": 0
       },
       "integration": {
