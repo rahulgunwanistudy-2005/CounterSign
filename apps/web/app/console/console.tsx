@@ -28,7 +28,7 @@ function Sales({ orders }: { orders: OrderSummary[] }) {
   return (
     <>
       <div className="scroll" role="region" aria-label="Sales table" tabIndex={0}>
-        <table className="sales">
+        <table className="sales stacked">
           <thead>
             <tr>
               <th scope="col">Sale</th>
@@ -167,7 +167,7 @@ function Page({ data }: { data: Console }) {
         <h2 id="disputes">Disputes</h2>
         {data.disputes.length ? (
           <div className="scroll" role="region" aria-label="Disputes table" tabIndex={0}>
-            <table>
+            <table className="stacked">
               <thead>
                 <tr>
                   <th scope="col">Reason</th>
@@ -210,7 +210,7 @@ function Page({ data }: { data: Console }) {
         </p>
         {data.requests.length ? (
           <div className="scroll" role="region" aria-label="Agent requests table" tabIndex={0}>
-            <table>
+            <table className="stacked">
               <thead>
                 <tr>
                   <th scope="col">Untrusted text</th>

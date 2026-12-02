@@ -567,6 +567,7 @@ main {
 /* The receipt */
 
 .document {
+  align-self: start;
   position: relative;
   width: 100%;
   min-width: 0;
@@ -953,6 +954,24 @@ main {
 }
 
 @media (max-width: 640px) {
+  /* Each table row becomes a block, so nothing is hidden sideways. */
+  .stacked thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .stacked tr {
+    display: block;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stacked td {
+    display: block;
+    padding: 4px 0;
+    border: 0;
+  }
+
   .verdict {
     min-width: 0;
   }

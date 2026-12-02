@@ -1,7 +1,7 @@
 "use client";
 
 import { KeyRing, verifyReceipt, type Check, type Jwks, type Receipt } from "@countersign/verify";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { describe, METHOD, money, short, time } from "@/lib/format";
 
@@ -88,13 +88,11 @@ export function ReceiptCheck({
   keys,
   title,
   automatic = false,
-  children,
 }: {
   receipt: Receipt;
   keys: Jwks;
   title: string;
   automatic?: boolean;
-  children?: ReactNode;
 }) {
   const [shown, setShown] = useState(receipt);
   const [checks, setChecks] = useState<Map<string, Check>>(new Map());
@@ -224,7 +222,6 @@ export function ReceiptCheck({
           );
         })}
       </ol>
-      {children}
     </article>
   );
 }
