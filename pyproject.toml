@@ -1,6 +1,6 @@
 [project]
 name = "countersign"
-version = "0.1.0"
+version = "1.0.0"
 description = "Consent, delivery and dispute evidence for digital goods sold to AI agents"
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -62,7 +62,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query", 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["apps/api", "apps/worker", "apps/shopper_agent", "packages", "tools"]
+files = ["apps/api", "apps/worker", "apps/shopper_agent", "evals", "infra/seed", "integrations", "packages", "tools"]
 explicit_package_bases = true
 exclude = ["packages/ts-sdk"]
 plugins = ["pydantic.mypy"]
@@ -95,13 +95,13 @@ omit = ["packages/protocols/acp_models.py"]
 package = false
 
 [tool.importlinter]
-root_packages = ["packages", "apps", "tools"]
+root_packages = ["packages", "apps", "integrations", "tools"]
 
 [[tool.importlinter.contracts]]
 name = "Layers only import downwards"
 type = "layers"
 layers = [
-    "apps",
+    "apps | integrations",
     "packages.application",
     "packages.llm | packages.storage | packages.stripe_adapter",
     "packages.evidence",

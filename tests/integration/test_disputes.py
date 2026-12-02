@@ -117,7 +117,7 @@ async def test_a_lost_dispute_takes_the_creator_share_back(world: World) -> None
         # The payout had already gone out before the bank complained.
         transfer = await world.app.payments.transfer(
             charge_id=order.charge_id or "",
-            account="acct_sim_meera-prints",
+            account="acct_sim_cr_meera",
             amount=1710,
             currency="usd",
             order_id=order.id,

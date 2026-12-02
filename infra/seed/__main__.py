@@ -1,19 +1,19 @@
 """Load the demo catalog. Safe to run again: existing rows are updated in place."""
 
 import asyncio
+from collections.abc import Sequence
+from dataclasses import dataclass
 from io import BytesIO
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen.canvas import Canvas
-from sqlalchemy.dialects.postgresql import insert
 
 from infra.seed.catalog import CATALOG, SeedCreator, SeedProduct
+from integrations.zyrelyx_style.connector import sync_catalog
+from integrations.zyrelyx_style.ports import Product, RefundTerms, Shop
 from packages.settings import Settings
 from packages.storage.database import Sessions, build_engine, build_sessions
-from packages.storage.models import Creator, Product
-
-SIMULATED_ACCOUNT = "acct_sim_{handle}"
 
 
 def render_product(creator: SeedCreator, product: SeedProduct) -> bytes:
@@ -36,42 +36,51 @@ def render_product(creator: SeedCreator, product: SeedProduct) -> bytes:
     return buffer.getvalue()
 
 
-async def seed(sessions: Sessions, *, simulated: bool) -> None:
-    async with sessions.begin() as db:
-        for creator in CATALOG:
-            profile = {
-                "handle": creator.handle,
-                "name": creator.name,
-                "bio": creator.bio,
-                "refund_policy_text": creator.refund_policy_text,
-                "refund_policy": {
-                    "window_days": creator.window_days,
-                    "auto_limit": creator.auto_limit,
-                    "refund_on_early_fraud_warning": creator.refund_on_early_fraud_warning,
-                },
-            }
-            account = SIMULATED_ACCOUNT.format(handle=creator.handle) if simulated else None
-            # A real connected account is set by tools.stripe_bootstrap and never overwritten.
-            await db.execute(
-                insert(Creator)
-                .values(id=creator.id, stripe_account_id=account, **profile)
-                .on_conflict_do_update(index_elements=["id"], set_=profile)
+class DemoCatalog:
+    """The demo shops, offered through the same port a platform would implement."""
+
+    async def shops(self) -> Sequence[Shop]:
+        return [
+            Shop(
+                id=creator.id,
+                handle=creator.handle,
+                name=creator.name,
+                bio=creator.bio,
+                refunds=RefundTerms(
+                    creator.refund_policy_text,
+                    creator.window_days,
+                    creator.auto_limit,
+                    creator.refund_on_early_fraud_warning,
+                ),
+                products=tuple(
+                    Product(
+                        id=product.id,
+                        title=product.title,
+                        description=product.description,
+                        unit_amount=product.unit_amount,
+                        currency="usd",
+                        filename=product.filename,
+                        content=render_product(creator, product),
+                    )
+                    for product in creator.products
+                ),
             )
-            for product in creator.products:
-                values = {
-                    "creator_id": creator.id,
-                    "title": product.title,
-                    "description": product.description,
-                    "unit_amount": product.unit_amount,
-                    "currency": "usd",
-                    "asset": render_product(creator, product),
-                    "filename": product.filename,
-                }
-                await db.execute(
-                    insert(Product)
-                    .values(id=product.id, **values)
-                    .on_conflict_do_update(index_elements=["id"], set_=values)
-                )
+            for creator in CATALOG
+        ]
+
+
+@dataclass(frozen=True, slots=True)
+class DemoAccounts:
+    """Made-up accounts for the simulator. Real ones come from tools.stripe_bootstrap."""
+
+    simulated: bool
+
+    async def account_for(self, shop_id: str) -> str | None:
+        return f"acct_sim_{shop_id}" if self.simulated else None
+
+
+async def seed(sessions: Sessions, *, simulated: bool) -> None:
+    await sync_catalog(sessions, DemoCatalog(), DemoAccounts(simulated))
 
 
 async def main() -> None:
