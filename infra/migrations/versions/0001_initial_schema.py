@@ -391,6 +391,7 @@ def upgrade() -> None:
         sa.Column("amount", sa.Integer(), nullable=False),
         sa.Column("status", sa.String(), nullable=False),
         sa.Column("stage", sa.String(), nullable=False),
+        sa.Column("evidence_seq", sa.Integer(), nullable=True),
         sa.Column("due_by", sa.DateTime(timezone=True), nullable=True),
         sa.Column("plan", postgresql.JSONB(astext_type=sa.Text()), nullable=True),
         sa.Column("draft", sa.Text(), nullable=True),

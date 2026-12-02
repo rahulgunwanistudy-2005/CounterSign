@@ -46,13 +46,15 @@ class Settings(BaseSettings):
     agent_keys: dict[str, str] = {"demo-agent-key": "Countersign demo shopper"}
     ap2_trusted_issuers: list[dict[str, str]] = []
     admin_token: str = ""
-    otlp_endpoint: str = ""
 
     platform_fee_bps: int = 1000
     seconds_per_policy_day: float = 86_400
     demo_mode: bool = False
     demo_orders_per_day: int = 300
     dispute_buffer_hours: int = 24
+    # Stripe test mode decides a dispute from this magic text. It is a simulation, and every
+    # surface that shows the result says so.
+    simulated_dispute_text: Literal["winning_evidence", "losing_evidence"] = "winning_evidence"
     embedded_worker: bool = False
 
     @field_validator("stripe_secret_key")

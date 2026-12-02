@@ -217,6 +217,7 @@ class Dispute(Base):
     amount: Mapped[int]
     status: Mapped[str]
     stage: Mapped[str]
+    evidence_seq: Mapped[int | None]
     due_by: Mapped[datetime | None]
     plan: Mapped[Json | None]
     draft: Mapped[str | None] = mapped_column(Text)
