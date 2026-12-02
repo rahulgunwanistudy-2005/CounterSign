@@ -196,12 +196,18 @@ def _resolve(claims: dict[str, Any], disclosures: Sequence[str]) -> dict[str, An
 
 
 def _expiry(claims: dict[str, Any], content: dict[str, Any]) -> float:
-    return float(content.get("exp", claims.get("exp", 0)))
+    return _moment(content.get("exp", claims.get("exp", 0)))
+
+
+def _moment(value: Any) -> float:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise MandateRejected("invalid_mandate", "mandate time is not a time")
+    return float(value)
 
 
 def _check_times(claims: dict[str, Any], content: dict[str, Any], now: datetime) -> None:
     moment = now.timestamp()
     if _expiry(claims, content) < moment:
         raise MandateRejected("invalid_mandate", "mandate has expired or has no expiry")
-    if float(claims.get("iat", 0)) > moment + _CLOCK_SKEW:
+    if _moment(claims.get("iat", 0)) > moment + _CLOCK_SKEW:
         raise MandateRejected("invalid_mandate", "mandate was issued in the future")
