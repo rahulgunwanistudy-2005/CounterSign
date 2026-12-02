@@ -1,7 +1,11 @@
-# 0001. Keep state changes and jobs in one database
+# 1. One codebase, one database, a queue in Postgres
 
-**Status** Accepted for Gate 0.
+**Status:** accepted
 
-Use one Python codebase with a FastAPI process and a worker process. Both use the same Postgres database. Business state, ledger events and outbox rows will share a transaction so a paid order and its next action commit together. The worker reads ready jobs with `FOR UPDATE SKIP LOCKED` so two workers can avoid claiming the same job. Later jobs that call Stripe must use a stable provider idempotency key across retries because a database transaction cannot atomically commit an external API call.
+**Problem.** A paid order and the work that follows it must never drift apart.
 
-Gate 0 proves this connection with a durable, idempotent database-only probe. A dedicated Render worker is the target for continuous processing. Render's free web service can run the same worker loop in-process for Gate 0, where cold starts and paused processing are acceptable. Keep the two options under one runtime configuration so the paid worker can be enabled without changing queue semantics.
+**Decision.** One Python codebase runs as an API and a worker. Jobs are rows in the same Postgres database, written in the same transaction as the change that needs them. Workers claim jobs with a 90 second lease.
+
+**Why not a message broker.** It would need its own hosting, and a crash between "save" and "send" could lose work.
+
+**Cost.** The queue is as fast as Postgres. That is enough here, and any number of workers can share it.
