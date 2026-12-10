@@ -1,6 +1,6 @@
 # Deployment
 
-Three hosts: Supabase (database), Render (API and worker), Vercel (website). Do the steps in order. Nothing here uses a live Stripe key.
+Supabase runs the database. Render runs the API and worker, and the website on Render or Vercel. Do the steps in order. Nothing here uses a live Stripe key.
 
 ## Before you start
 
@@ -41,10 +41,13 @@ openssl rand -hex 24 # agent key
 
 The first start creates the tables and the demo shops.
 
-## 4. Website (Vercel)
+## 4. Website
 
-1. Import the repository. Set the root directory to `apps/web`.
-2. Add `NEXT_PUBLIC_API_URL` with the Render address. It is read when the site builds, so redeploy if it changes.
+On Render: a new web service from this repository with runtime Docker, Dockerfile `infra/web.Dockerfile`, and `NEXT_PUBLIC_API_URL` set to the API address. Render passes it to the build.
+
+On Vercel instead: import the repository, set the root directory to `apps/web`, and add the same variable.
+
+The address is read when the site builds, so redeploy the site if the API address changes. Then set `COUNTERSIGN_WEB_URL` on the API to the site's address.
 
 ## 5. Connect Stripe to the API
 

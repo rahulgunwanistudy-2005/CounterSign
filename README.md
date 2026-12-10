@@ -2,7 +2,7 @@
 
 **Countersign lets a creator's shop sell files to AI agents, and turns every sale into proof that can answer a chargeback.**
 
-- Live demo: not deployed yet
+- Live demo: https://countersign-web-vjz6.onrender.com/demo (free hosting, so the first visit can take a minute to wake)
 - Video: not recorded yet
 - Results: [evals/RESULTS.md](evals/RESULTS.md)
 

@@ -17,11 +17,12 @@ CounterSign records consent and delivery for digital goods sold through buyer ag
 - `make setup` installs. `make dev` runs everything locally with a Stripe simulator. `make check` runs lint, types, tests and the site build. `make e2e` runs browser tests. `make evals` rewrites every published number.
 - The API reports process health at `/health` and checks the database at `/ready`. Deployment is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Decisions are in [docs/adr](docs/adr).
 
-## Status (Dec 2)
+## Status (Dec 10)
 
 - Built and checked on one laptop: every part of gates 0 to 5 that needs no outside account.
-- Waiting on Rahul: push approval, Stripe sandbox key, Gemini key, Supabase, Render, Vercel, the video and the Devpost entry.
-- Not yet run anywhere: hosted CI, Docker image builds, live Stripe, live Gemini.
+- Hosted: code on GitHub with green CI, Supabase project `countersign` (Singapore), Render services `countersign-api` and `countersign-web` (Singapore, free). The API waits for its secrets.
+- Waiting on Rahul: database password, master seed, agent key, Stripe sandbox key, Gemini key.
+- Not yet run anywhere: live Stripe, live Gemini.
 - Not built, by decision: UCP checkout (profile only), model function calling (ADR 7), nightly wipe (ADR 9).
 
 ## Gate sequence
