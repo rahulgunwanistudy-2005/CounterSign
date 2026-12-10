@@ -5,7 +5,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from packages.application.mail import Mailer, build_mailer
+from packages.llm import providers
 from packages.llm.budget import RequestBudget
+from packages.llm.openai_compatible import OpenAICompatibleModel
 from packages.llm.port import NoModel, StructuredModel
 from packages.settings import Settings
 from packages.storage.database import Sessions
@@ -37,8 +39,12 @@ def build_app(settings: Settings, sessions: Sessions) -> App:
 
 
 def build_model(settings: Settings) -> StructuredModel:
-    if not settings.gemini_api_key:
+    endpoint = providers.choose(settings)
+    if endpoint is None:
         return NoModel()
-    from packages.llm.gemini import GeminiModel
+    budget = RequestBudget(settings.llm_requests_per_minute)
+    if not endpoint.base_url:
+        from packages.llm.gemini import GeminiModel
 
-    return GeminiModel(settings, RequestBudget(settings.llm_requests_per_minute))
+        return GeminiModel(settings, endpoint, budget)
+    return OpenAICompatibleModel(settings, endpoint, budget)

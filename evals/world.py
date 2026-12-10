@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from packages.application import fulfillment, tokens
 from packages.application.app import build_model
+from packages.llm.bounded import BoundedModel
 from packages.llm.port import StructuredModel
 from packages.settings import Settings
 from packages.storage.database import build_engine
@@ -39,10 +40,10 @@ def with_model(world: World, model: StructuredModel) -> World:
     return replace(world, app=replace(world.app, model=model))
 
 
-def configured_model() -> StructuredModel | None:
-    """Gemini, when a key is set. Measurements that need a model are skipped without one."""
-    settings = Settings()
-    return build_model(settings) if settings.gemini_api_key else None
+def configured_model() -> BoundedModel | None:
+    """The configured model, if any. Measurements that need a model are skipped without one."""
+    model = build_model(Settings())
+    return model if isinstance(model, BoundedModel) else None
 
 
 async def open_file(world: World, order: Order) -> None:

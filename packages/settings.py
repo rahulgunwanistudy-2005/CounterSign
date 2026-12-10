@@ -7,7 +7,7 @@ from typing import Literal
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from pydantic import Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from packages.ledger.canonical import b64url_decode
@@ -34,12 +34,15 @@ class Settings(BaseSettings):
     stripe_webhook_secret: str = Field("whsec_local", validation_alias="STRIPE_WEBHOOK_SECRET")
     stripe_api_base: str = Field(STRIPE_API, validation_alias="STRIPE_API_BASE")
 
-    gemini_api_key: str = Field("", validation_alias="GEMINI_API_KEY")
-    gemini_fast_model: str = "gemini-3.8-flash"
-    gemini_strong_model: str = "gemini-4-argon"
+    # One model provider, chosen in packages/llm/providers.py. Empty key and URL mean no model.
+    llm_api_key: str = Field("", validation_alias=AliasChoices("LLM_API_KEY", "GEMINI_API_KEY"))
+    llm_provider: str = ""
+    llm_base_url: str = ""
+    llm_fast_model: str = ""
+    llm_strong_model: str = ""
     llm_requests_per_minute: int = 8
-    llm_timeout_seconds: float = 20
-    llm_max_output_tokens: int = 2048
+    llm_timeout_seconds: float = 30
+    llm_max_output_tokens: int = 4096
 
     resend_api_key: str = Field("", validation_alias="RESEND_API_KEY")
     mail_from: str = "Countersign <onboarding@resend.dev>"

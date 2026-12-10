@@ -1,7 +1,7 @@
 """Does the claim verifier keep true sentences and drop tempting false ones?
 
 Each sentence in fixtures/claims.json was labelled by hand against one fixed sale record. With a
-Gemini key, real drafts are checked too, and every kept sentence is saved for a person to read.
+model key, real drafts are checked too, and every kept sentence is saved for a person to read.
 """
 
 import json
@@ -75,6 +75,6 @@ async def run() -> None:
                 kind: f"{kept[kind]} of {count}" for kind, count in totals.items()
             },
             "mistakes": mistakes,
-            "real_drafts": await real_drafts(model, facts) if model else "not run: no Gemini key",
+            "real_drafts": await real_drafts(model, facts) if model else "not run: no model key",
         },
     )

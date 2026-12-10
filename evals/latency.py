@@ -40,7 +40,11 @@ async def run() -> None:
         "latency",
         f"{SETUP} {DISPUTES} disputes, one after another. "
         "Jobs start as soon as they are queued, so the worker's polling wait is not included. "
-        + ("Gemini calls included." if model else "No model key, so no model calls are included."),
+        + (
+            f"Model calls to {model.name} included."
+            if model
+            else "No model key, so no model calls are included."
+        ),
         {
             "disputes": DISPUTES,
             "submitted": len(waits),

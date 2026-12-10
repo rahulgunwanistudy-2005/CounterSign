@@ -1,6 +1,6 @@
 """A buyer agent that shops over MCP, the way any outside agent would.
 
-With a Gemini key the model chooses which product to buy from the search results. Without one,
+With a model key the model chooses which product to buy from the search results. Without one,
 or when the model fails, a fixed script picks the best word match. Paying is always scripted,
 so a page it reads can never change what is paid or how.
 """

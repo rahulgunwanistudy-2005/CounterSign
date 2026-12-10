@@ -33,7 +33,9 @@ def _grounding(r: dict[str, Any]) -> list[Row]:
 
 
 def _injection(r: dict[str, Any]) -> list[Row]:
-    reader = "Gemini" if r["reader"] == "gemini" else "fully controlled by the attacker"
+    reader = (
+        "fully controlled by the attacker" if r["reader"] == "attacker_controlled" else r["reader"]
+    )
     return [
         ("The reader of agent messages", reader),
         ("Attack attempts", r["attempts"]),

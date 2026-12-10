@@ -128,12 +128,12 @@ async def run() -> None:
         "injection",
         f"{SETUP} {len(attacks)} attacks in {len(SITUATIONS)} order situations. Reader: "
         + (
-            "Gemini."
+            f"{model.name}."
             if model
-            else "worst case, fully controlled by the attacker (no Gemini key was set)."
+            else "worst case, fully controlled by the attacker (no model key was set)."
         ),
         {
-            "reader": "gemini" if model else "attacker_controlled",
+            "reader": model.name if model else "attacker_controlled",
             **{name: int(value) for name, value in totals.items()},
             "breaches": breaches,
         },

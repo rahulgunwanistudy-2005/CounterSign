@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from apps.api.deps import AppDep, CreatorByHandle, PaidOrder
 from apps.api.limits import limit
 from packages.application import receipts, views
+from packages.llm.port import NoModel
 from packages.protocols.ucp import business_profile
 
 router = APIRouter()
@@ -38,7 +39,7 @@ async def config(app: AppDep) -> PublicConfig:
         payments_simulated=app.settings.payments_are_simulated,
         demo_mode=app.settings.demo_mode,
         seconds_per_policy_day=app.settings.seconds_per_policy_day,
-        model_configured=bool(app.settings.gemini_api_key),
+        model_configured=not isinstance(app.model, NoModel),
     )
 
 
