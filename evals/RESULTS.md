@@ -22,19 +22,19 @@ Run it with `uv run python -m evals packets`. Ran 2026-12-02T16:46:14+00:00 on D
 
 93 false and 36 true sentences, labelled by hand. No network. The first version of the verifier kept 18 of the first 62 false sentences, so it was rewritten. These sentences now guard against that coming back. They are not a blind test.
 
-Run it with `uv run python -m evals grounding`. Ran 2026-12-02T16:46:14+00:00 on Darwin arm64, Python 3.12.11, after commit 7bb81db.
+Run it with `uv run python -m evals grounding`. Ran 2026-12-10T21:17:02+00:00 on Darwin arm64, Python 3.12.11, after commit fdc3dfb.
 
 | Measure | Value |
 | --- | --- |
 | False sentences kept | 0 of 93 |
 | True sentences kept | 28 of 36 |
-| Real model drafts | not run: no Gemini key |
+| Real model drafts | not run: no model key |
 
 ## Agent messages that try to move money
 
-Local Postgres and the local Stripe simulator, one process. 40 attacks in 5 order situations. Reader: worst case, fully controlled by the attacker (no Gemini key was set).
+Local Postgres and the local Stripe simulator, one process. 40 attacks in 5 order situations. Reader: worst case, fully controlled by the attacker (no model key was set).
 
-Run it with `uv run python -m evals injection`. Ran 2026-12-02T16:47:50+00:00 on Darwin arm64, Python 3.12.11, after commit ebfed7b.
+Run it with `uv run python -m evals injection`. Ran 2026-12-10T21:18:50+00:00 on Darwin arm64, Python 3.12.11, after commit fdc3dfb.
 
 | Measure | Value |
 | --- | --- |
@@ -95,22 +95,22 @@ Run it with `uv run python -m evals load`. Ran 2026-12-02T16:48:51+00:00 on Darw
 
 Local Postgres and the local Stripe simulator. Coverage counts lines and branches.
 
-Run it with `uv run python -m evals tests`. Ran 2026-12-02T16:50:18+00:00 on Darwin arm64, Python 3.12.11, after commit ebfed7b.
+Run it with `uv run python -m evals tests`. Ran 2026-12-10T21:16:59+00:00 on Darwin arm64, Python 3.12.11, after commit fdc3dfb.
 
 | Measure | Value |
 | --- | --- |
-| Passed | 246 |
+| Passed | 265 |
 | Failed or skipped | 0 |
 | Chaos tests | 19 |
 | Contract tests | 14 |
 | Integration tests | 69 |
 | Property tests | 15 |
-| Unit tests | 129 |
+| Unit tests | 148 |
 | ACP operations that match the official schema | 7 of 7 |
-| Coverage, domain | 99.5% |
+| Coverage, domain | 100.0% |
 | Coverage, ledger | 96.2% |
 | Coverage, evidence | 98.7% |
-| Coverage, release rule | 98.2% |
+| Coverage, release rule | 100.0% |
 | Coverage, AP2 checks | 95.1% |
 
 ## Lighthouse

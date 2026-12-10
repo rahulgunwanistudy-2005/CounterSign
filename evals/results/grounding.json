@@ -1,8 +1,8 @@
 {
   "name": "grounding",
   "command": "uv run python -m evals grounding",
-  "ran_at": "2026-12-02T16:46:14+00:00",
-  "commit": "7bb81db",
+  "ran_at": "2026-12-10T21:17:02+00:00",
+  "commit": "fdc3dfb",
   "machine": "Darwin arm64, Python 3.12.11",
   "setup": "93 false and 36 true sentences, labelled by hand. No network. The first version of the verifier kept 18 of the first 62 false sentences, so it was rewritten. These sentences now guard against that coming back. They are not a blind test.",
   "result": {
@@ -64,6 +64,6 @@
         "verdict": "citation_does_not_support_claim"
       }
     ],
-    "real_drafts": "not run: no Gemini key"
+    "real_drafts": "not run: no model key"
   }
 }
