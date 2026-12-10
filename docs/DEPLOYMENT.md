@@ -36,7 +36,7 @@ openssl rand -hex 24 # agent key
 | `COUNTERSIGN_WEB_URL` | `https://your-site.vercel.app` (fix after step 4 if it changes) |
 | `STRIPE_SECRET_KEY` | from step 2 |
 | `STRIPE_WEBHOOK_SECRET` | any text starting `whsec_` for now. Step 5 gives the real one |
-| `GEMINI_API_KEY` | from Google AI Studio |
+| `LLM_API_KEY` | optional, see [Language model](#language-model) |
 | `RESEND_API_KEY` | optional |
 
 The first start creates the tables and the demo shops.
@@ -76,6 +76,23 @@ Render's free plan sleeps after 15 quiet minutes and takes about a minute to wak
 
 - Free: set the GitHub repository variable `API_URL`. The **Demo upkeep** workflow then calls the API every 10 minutes and makes sample sales daily. GitHub sometimes runs these late.
 - Paid: the Starter plan on Render does not sleep. Check the price on the plan page first.
+
+## Language model
+
+Optional. Without one, the fixed path runs and the packet has facts but no drafted story. Any one of these works. Put the key in `LLM_API_KEY` on the API, never on the website.
+
+| Provider | Get a free key | What to set |
+| --- | --- | --- |
+| Groq (recommended) | [console.groq.com/keys](https://console.groq.com/keys) | `LLM_API_KEY` only. Keys start `gsk_` |
+| OpenRouter | [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) | `LLM_API_KEY` only. Keys start `sk-or-`. Uses free models |
+| Google Gemini | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `LLM_API_KEY` only. Keys start `AIza` |
+| Mistral | [console.mistral.ai/api-keys](https://console.mistral.ai/api-keys) | `LLM_API_KEY` and `COUNTERSIGN_LLM_PROVIDER=mistral` |
+| Ollama on your own machine | [ollama.com/download](https://ollama.com/download) | `COUNTERSIGN_LLM_BASE_URL=http://localhost:11434/v1` and `COUNTERSIGN_LLM_FAST_MODEL` set to a model you pulled. No key |
+| Any other OpenAI-compatible API | its own site | `LLM_API_KEY`, `COUNTERSIGN_LLM_BASE_URL` and `COUNTERSIGN_LLM_FAST_MODEL` |
+
+`COUNTERSIGN_LLM_FAST_MODEL` and `COUNTERSIGN_LLM_STRONG_MODEL` replace the default models. The strong one writes dispute stories. The service sends at most `COUNTERSIGN_LLM_REQUESTS_PER_MINUTE` calls a minute (8 by default), well under free limits. Groq's free plan allows 1,000 requests a day per model ([limits](https://console.groq.com/docs/rate-limits)). A dispute uses two calls.
+
+If a key cannot be matched to a provider, the API refuses to start and names the setting to add.
 
 ## Running the worker alone
 

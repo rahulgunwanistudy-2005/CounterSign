@@ -123,7 +123,7 @@ export default function Home() {
               <li>Stripe Payments and Radar</li>
               <li>Stripe Connect transfers</li>
               <li>Stripe Disputes and Files</li>
-              <li>Gemini, to read and draft only</li>
+              <li>Any language model, to read and draft only</li>
               <li>Postgres</li>
             </ul>
           </div>

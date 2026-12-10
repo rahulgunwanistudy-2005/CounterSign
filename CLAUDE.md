@@ -21,8 +21,8 @@ CounterSign records consent and delivery for digital goods sold through buyer ag
 
 - Built and checked on one laptop: every part of gates 0 to 5 that needs no outside account.
 - Hosted: code on GitHub with green CI, Supabase project `countersign` (Singapore), Render services `countersign-api` and `countersign-web` (Singapore, free). The API waits for its secrets.
-- Waiting on Rahul: database password, master seed, agent key, Stripe sandbox key, Gemini key.
-- Not yet run anywhere: live Stripe, live Gemini.
+- Waiting on Rahul: database password, master seed, agent key, Stripe sandbox key, model key (Groq, OpenRouter, Mistral or Gemini).
+- Not yet run anywhere: live Stripe, a live model.
 - Not built, by decision: UCP checkout (profile only), model function calling (ADR 7), nightly wipe (ADR 9).
 
 ## Gate sequence

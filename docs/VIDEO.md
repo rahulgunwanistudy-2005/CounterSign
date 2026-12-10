@@ -22,4 +22,4 @@ Record at 1440 x 900 on the hosted site. Speak slowly. Captions are in [captions
 | 2:40 | Console, payout comparison | A creator platform gets a new sales channel, a ready answer to disputes, and a reason to pay honest creators sooner. |
 | 2:52 | Link and repository | Countersign. Keep proof that the buyer said yes. |
 
-If no Gemini key is set, there is no drafted story. Show the facts-only packet at 1:50 and say so.
+If no model key is set, there is no drafted story. Show the facts-only packet at 1:50 and say so.

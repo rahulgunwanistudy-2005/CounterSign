@@ -51,7 +51,7 @@ flowchart LR
   L --> D[Dispute packet]
   L --> P[Payout time]
   C <-->|Payments, Radar, Connect, Disputes, Files| S[Stripe test mode]
-  C -->|read and draft only| G[Gemini]
+  C -->|read and draft only| G[Language model]
   C --> DB[(Postgres)]
 ```
 
@@ -90,8 +90,8 @@ Run `make evals`. Every number below comes from a script, and the raw results ar
 | Can agent text move money the rule would not? | 0 of 200 attempts, with a reader the attacker controls | [injection](evals/injection.py) | [json](evals/results/injection.json) |
 | Same attacks on an agent that trusts text | 105 of 200 | [injection](evals/injection.py) | [json](evals/results/injection.json) |
 | Does the payout rule break a promise? | 0 of 11,520 combinations | [release](evals/release.py) | [json](evals/results/release.json) |
-| Is the code that decides tested? | 95% to 99% covered | [tests](evals/tests.py) | [json](evals/results/tests.json) |
-| Do the tests pass? | 246 passed, 0 failed or skipped | [tests](evals/tests.py) | [json](evals/results/tests.json) |
+| Is the code that decides tested? | 95% to 100% covered | [tests](evals/tests.py) | [json](evals/results/tests.json) |
+| Do the tests pass? | 265 passed, 0 failed or skipped | [tests](evals/tests.py) | [json](evals/results/tests.json) |
 | How fast is a dispute reply built and sent? | half within 102 ms, 95% within 139 ms, 50 disputes (one laptop, simulated Stripe, no model) | [latency](evals/latency.py) | [json](evals/results/latency.json) |
 | How much traffic can it take? | 77.5 ACP requests and 509.5 MCP searches a second, 10 agents, 0 failed checks (one laptop) | [load](evals/load.py) | [json](evals/results/load.json) |
 | Lighthouse on three main pages | speed 99 to 100, accessibility 100, best practices 100 (one laptop) | [lighthouse](evals/lighthouse.py) | [json](evals/results/lighthouse.json) |
@@ -134,6 +134,8 @@ Then ask: "Find a planner in the Countersign shop and buy it with pm_card_visa f
 ```sh
 uv run python -m tools.verify_receipt receipt.json --keys keys.json
 ```
+
+**Add a language model (optional).** Set `LLM_API_KEY` to a free key from Groq, OpenRouter or Google AI Studio, and the provider is found from the key. Mistral, Ollama and any other OpenAI-compatible service work too. Steps: [DEPLOYMENT.md](docs/DEPLOYMENT.md#language-model).
 
 **Run the checks.** `make check` (lint, types, tests, site), `make e2e` (browser), `make evals` (numbers; needs k6, and Chrome for Lighthouse).
 

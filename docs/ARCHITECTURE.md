@@ -20,7 +20,7 @@ flowchart LR
   end
   subgraph Outside
     STRIPE[Stripe test mode: Payments, Radar, Connect, Disputes, Files]
-    GEMINI[Gemini: plan, draft, extract]
+    MODEL[Language model: plan, draft, extract]
     MAIL[Resend: buyer email]
   end
   DB[(Postgres)]
@@ -35,7 +35,7 @@ flowchart LR
   QUEUE --> WORKER --> APP
   APP --> STRIPE
   STRIPE -->|signed webhooks| API
-  APP -->|text only, no tools| GEMINI
+  APP -->|text only, no tools| MODEL
   APP --> MAIL
   LEDGER --> DB
   QUEUE --> DB

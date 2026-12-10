@@ -16,7 +16,7 @@ Everything runs in Stripe test mode. Dispute results are a Stripe test-mode simu
 
 ## How we built it
 
-FastAPI, Postgres and a job queue in the same database. Next.js for the site. ACP, MCP, UCP and AP2 for agents. Stripe Payments, Radar, Connect, Disputes and Files. Passkeys for consent. Gemini may suggest, draft and sort text. Only fixed, tested code moves money or picks evidence.
+FastAPI, Postgres and a job queue in the same database. Next.js for the site. ACP, MCP, UCP and AP2 for agents. Stripe Payments, Radar, Connect, Disputes and Files. Passkeys for consent. A language model (Gemini, Groq, OpenRouter, Mistral or any OpenAI-compatible service) may suggest, draft and sort text. Only fixed, tested code moves money or picks evidence.
 
 ## Challenges
 
