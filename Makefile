@@ -4,7 +4,7 @@ setup:            ## Install everything from the lockfiles
 	uv sync --locked
 	pnpm install --frozen-lockfile
 
-keygen:           ## Print a new master seed for a deployment
+keygen:           ## Print a new master seed and agent key for a deployment
 	@uv run -q python -m tools.keygen
 
 dev:              ## Database setup, Stripe simulator, API, worker and website

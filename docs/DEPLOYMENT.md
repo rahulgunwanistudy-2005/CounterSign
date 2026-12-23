@@ -4,12 +4,7 @@ Supabase runs the database. Render runs the API and worker, and the website on R
 
 ## Before you start
 
-Make these once and keep them somewhere private:
-
-```sh
-make keygen          # master seed: signs the ledger, so never lose or share it
-openssl rand -hex 24 # agent key
-```
+Run `make keygen` once. It prints two lines, `COUNTERSIGN_MASTER_SEED` and `COUNTERSIGN_AGENT_KEYS`, ready to paste into Render. Keep them somewhere private. The master seed signs the ledger, so never lose or share it.
 
 ## 1. Database (Supabase)
 
@@ -31,7 +26,7 @@ openssl rand -hex 24 # agent key
 | --- | --- |
 | `DATABASE_URL` | from step 1 |
 | `COUNTERSIGN_MASTER_SEED` | from `make keygen` |
-| `COUNTERSIGN_AGENT_KEYS` | `{"your-agent-key":"Countersign demo shopper"}` |
+| `COUNTERSIGN_AGENT_KEYS` | from `make keygen` |
 | `COUNTERSIGN_API_URL` | `https://your-service.onrender.com` |
 | `COUNTERSIGN_WEB_URL` | `https://your-site.vercel.app` (fix after step 4 if it changes) |
 | `STRIPE_SECRET_KEY` | from step 2 |
