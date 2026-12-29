@@ -55,7 +55,7 @@ class Clock:
 
 def local_settings(**overrides: Any) -> Settings:
     return Settings(
-        _env_file=None,  # type: ignore[call-arg]
+        _env_file=None,
         environment="test",
         DATABASE_URL=TEST_DATABASE,
         demo_mode=True,

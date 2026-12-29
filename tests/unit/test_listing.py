@@ -116,7 +116,7 @@ def test_describe() -> None:
 
 
 FIELDS = {
-    "description": "This bundle has fifty premium layouts, 40 wedding invitations and 30 brand kits.",
+    "description": "Fifty premium layouts, 40 wedding invitations and 30 brand kits.",
     "highlight.0": "Each template uses 2 fonts",
 }
 

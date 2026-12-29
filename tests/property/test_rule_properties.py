@@ -39,7 +39,7 @@ def run(promised: int, delivered: int, extra_unreadable: bool, paid: int, refund
     return result.outcome
 
 
-@settings(max_examples=60, deadline=None)
+@settings(deadline=None)
 @given(
     promised=st.integers(1, 30),
     delivered=st.integers(0, 30),
@@ -54,7 +54,7 @@ def test_delivering_more_never_makes_a_refund_more_likely(
     assert RANK[after] >= RANK[before]
 
 
-@settings(max_examples=40, deadline=None)
+@settings(deadline=None)
 @given(promised=st.integers(1, 30), delivered=st.integers(0, 30), paid=st.integers(100, 2_000_000))
 def test_an_honest_delivery_is_never_refunded(promised: int, delivered: int, paid: int) -> None:
     outcome = run(promised, delivered, False, paid, 0)
