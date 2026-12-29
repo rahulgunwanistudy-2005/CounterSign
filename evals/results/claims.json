@@ -1,7 +1,7 @@
 {
  "meta": {
-  "measured_at": "2026-12-29T08:32:21+00:00",
-  "commit": "61feb38+uncommitted",
+  "measured_at": "2026-12-29T08:33:20+00:00",
+  "commit": "abda16d",
   "python": "3.12.11",
   "machine": "Darwin arm64, 8 cores",
   "command": "uv run python -m evals claims"

@@ -1,7 +1,7 @@
 {
  "meta": {
-  "measured_at": "2026-12-29T08:32:21+00:00",
-  "commit": "61feb38+uncommitted",
+  "measured_at": "2026-12-29T08:33:20+00:00",
+  "commit": "abda16d",
   "python": "3.12.11",
   "machine": "Darwin arm64, 8 cores",
   "command": "uv run python -m evals verdicts"
@@ -53,7 +53,7 @@
    }
   },
   "ms_median": 0.94,
-  "ms_p95": 39.0,
+  "ms_p95": 37.9,
   "misses": [],
   "rows": [
    {
@@ -75,7 +75,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 7.76,
+    "ms": 8.17,
     "why": ""
    },
    {
@@ -97,7 +97,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 12.03,
+    "ms": 10.84,
     "why": ""
    },
    {
@@ -119,7 +119,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 14.36,
+    "ms": 13.28,
     "why": ""
    },
    {
@@ -141,7 +141,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 23.12,
+    "ms": 21.64,
     "why": ""
    },
    {
@@ -163,7 +163,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 45.25,
+    "ms": 45.07,
     "why": ""
    },
    {
@@ -185,7 +185,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 19.74,
+    "ms": 19.62,
     "why": "Delivering more than promised never refunds."
    },
    {
@@ -207,7 +207,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 5.48,
+    "ms": 5.49,
     "why": ""
    },
    {
@@ -229,7 +229,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.91,
+    "ms": 0.92,
     "why": "Mac and Windows junk is ignored."
    },
    {
@@ -273,7 +273,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.31,
+    "ms": 0.32,
     "why": "Number words: a dozen."
    },
    {
@@ -295,7 +295,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 47.85,
+    "ms": 47.49,
     "why": ""
    },
    {
@@ -341,7 +341,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.97,
+    "ms": 0.96,
     "why": ""
    },
    {
@@ -363,7 +363,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.15,
+    "ms": 0.14,
     "why": ""
    },
    {
@@ -385,7 +385,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.23,
+    "ms": 0.24,
     "why": "Indian digit grouping."
    },
    {
@@ -429,7 +429,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 9.66,
+    "ms": 9.68,
     "why": ""
    },
    {
@@ -451,7 +451,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 13.07,
+    "ms": 13.17,
     "why": "'Each template uses 2 fonts' is not a promise of 2 font files."
    },
    {
@@ -473,7 +473,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 16.99,
+    "ms": 16.59,
     "why": "Prices and years are not counts."
    },
    {
@@ -495,7 +495,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.35,
+    "ms": 0.34,
     "why": "'4K' is a resolution, not 4,000 of anything."
    },
    {
@@ -517,7 +517,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.11,
+    "ms": 0.1,
     "why": "'up to 50%' is not a promise; one Word file holds 8 resume designs, one per page."
    },
    {
@@ -539,7 +539,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.36,
+    "ms": 0.34,
     "why": "2 h 55 min is within the 3% runtime tolerance of 3 h."
    },
    {
@@ -561,7 +561,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 3.17,
+    "ms": 3.08,
     "why": "Links inside an instructions PDF count; the PDF itself does not."
    },
    {
@@ -605,7 +605,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 21.07,
+    "ms": 21.01,
     "why": "The same link twice counts once."
    },
    {
@@ -627,7 +627,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 8.71,
+    "ms": 8.82,
     "why": "Two copies of the same PDF."
    },
    {
@@ -649,7 +649,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.55,
+    "ms": 0.54,
     "why": "Seven files are byte copies under new names."
    },
    {
@@ -671,7 +671,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.61,
+    "ms": 0.62,
     "why": ""
    },
    {
@@ -693,7 +693,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.47,
+    "ms": 0.48,
     "why": "Six '.psd' files are PNG bytes."
    },
    {
@@ -737,7 +737,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 30.15,
+    "ms": 28.79,
     "why": ""
    },
    {
@@ -759,7 +759,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.6,
+    "ms": 0.47,
     "why": "2 hours against 3 promised."
    },
    {
@@ -781,7 +781,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.32,
+    "ms": 0.29,
     "why": ""
    },
    {
@@ -803,7 +803,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.9,
+    "ms": 0.84,
     "why": ""
    },
    {
@@ -825,7 +825,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.12,
+    "ms": 0.11,
     "why": ""
    },
    {
@@ -847,7 +847,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.1,
+    "ms": 0.09,
     "why": ""
    },
    {
@@ -869,7 +869,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 3.41,
+    "ms": 3.16,
     "why": ""
    },
    {
@@ -891,7 +891,7 @@
     "reasons": [
      "nothing_delivered"
     ],
-    "ms": 0.06,
+    "ms": 0.05,
     "why": "Nothing was delivered."
    },
    {
@@ -913,7 +913,7 @@
     "reasons": [
      "nothing_delivered"
     ],
-    "ms": 0.06,
+    "ms": 0.05,
     "why": "Only system junk."
    },
    {
@@ -935,7 +935,7 @@
     "reasons": [
      "nothing_delivered"
     ],
-    "ms": 0.08,
+    "ms": 0.07,
     "why": ""
    },
    {
@@ -957,7 +957,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 9.81,
+    "ms": 8.65,
     "why": "Video links are not templates. The PDF itself counts as one, which is kinder to the creator."
    },
    {
@@ -979,7 +979,7 @@
     "reasons": [
      "small_shortfall"
     ],
-    "ms": 39.0,
+    "ms": 37.9,
     "why": "Under 10% short: the missing share is refunded."
    },
    {
@@ -1001,7 +1001,7 @@
     "reasons": [
      "small_shortfall"
     ],
-    "ms": 20.46,
+    "ms": 20.5,
     "why": "Under 10% short: the missing share is refunded."
    },
    {
@@ -1023,7 +1023,7 @@
     "reasons": [
      "small_shortfall"
     ],
-    "ms": 0.15,
+    "ms": 0.14,
     "why": "Under 10% short: the missing share is refunded."
    },
    {
@@ -1045,7 +1045,7 @@
     "reasons": [
      "small_shortfall"
     ],
-    "ms": 9.18,
+    "ms": 8.83,
     "why": "Under 10% short: the missing share is refunded."
    },
    {
@@ -1089,7 +1089,7 @@
     "reasons": [
      "small_shortfall"
     ],
-    "ms": 0.36,
+    "ms": 0.35,
     "why": "3 h 45 min against 4 h; the 3% tolerance is applied first."
    },
    {
@@ -1107,7 +1107,7 @@
     "reasons": [
      "no_countable_promise"
     ],
-    "ms": 1.03,
+    "ms": 1.02,
     "why": "Nothing countable: a person decides."
    },
    {
@@ -1148,7 +1148,7 @@
      "promise_not_met",
      "over_the_automatic_limit"
     ],
-    "ms": 131.43,
+    "ms": 132.15,
     "why": "Above ₹10,000 a person confirms the refund."
    },
    {
@@ -1170,7 +1170,7 @@
     "reasons": [
      "promise_not_checkable"
     ],
-    "ms": 13.12,
+    "ms": 12.97,
     "why": "Part of the file could not be read; it might hold the rest."
    },
    {
@@ -1188,7 +1188,7 @@
     "reasons": [
      "promise_not_checkable"
     ],
-    "ms": 0.19,
+    "ms": 0.18,
     "why": "Nested deeper than the inspector opens: not measured, so not refunded."
    }
   ]
@@ -1239,8 +1239,8 @@
     "correct": 3
    }
   },
-  "ms_median": 0.99,
-  "ms_p95": 47.69,
+  "ms_median": 1.03,
+  "ms_p95": 48.86,
   "misses": [],
   "rows": [
    {
@@ -1262,7 +1262,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 33.3,
+    "ms": 33.52,
     "why": ""
    },
    {
@@ -1284,7 +1284,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.55,
+    "ms": 0.58,
     "why": ""
    },
    {
@@ -1328,7 +1328,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 63.28,
+    "ms": 64.44,
     "why": ""
    },
    {
@@ -1350,7 +1350,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.41,
+    "ms": 0.43,
     "why": ""
    },
    {
@@ -1372,7 +1372,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 1.14,
+    "ms": 1.18,
     "why": ""
    },
    {
@@ -1416,7 +1416,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 7.03,
+    "ms": 6.86,
     "why": ""
    },
    {
@@ -1438,7 +1438,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.59,
+    "ms": 0.58,
     "why": ""
    },
    {
@@ -1482,7 +1482,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.94,
+    "ms": 0.98,
     "why": ""
    },
    {
@@ -1504,7 +1504,7 @@
     "reasons": [
      "every_promise_met"
     ],
-    "ms": 0.53,
+    "ms": 0.54,
     "why": ""
    },
    {
@@ -1526,7 +1526,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 25.15,
+    "ms": 26.11,
     "why": ""
    },
    {
@@ -1548,7 +1548,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.5,
+    "ms": 0.56,
     "why": ""
    },
    {
@@ -1570,7 +1570,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 47.69,
+    "ms": 48.86,
     "why": ""
    },
    {
@@ -1592,7 +1592,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.41,
+    "ms": 0.45,
     "why": ""
    },
    {
@@ -1614,7 +1614,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 1.11,
+    "ms": 1.17,
     "why": ""
    },
    {
@@ -1658,7 +1658,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 0.29,
+    "ms": 0.3,
     "why": ""
    },
    {
@@ -1680,7 +1680,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 4.74,
+    "ms": 4.81,
     "why": ""
    },
    {
@@ -1702,7 +1702,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 8.57,
+    "ms": 8.81,
     "why": ""
    },
    {
@@ -1724,7 +1724,7 @@
     "reasons": [
      "promise_not_met"
     ],
-    "ms": 1.03,
+    "ms": 1.07,
     "why": ""
    },
    {
@@ -1746,7 +1746,7 @@
     "reasons": [
      "small_shortfall"
     ],
-    "ms": 70.99,
+    "ms": 73.8,
     "why": ""
    },
    {
@@ -1768,7 +1768,7 @@
     "reasons": [
      "small_shortfall"
     ],
-    "ms": 28.86,
+    "ms": 28.85,
     "why": ""
    },
    {
@@ -1790,7 +1790,7 @@
     "reasons": [
      "small_shortfall"
     ],
-    "ms": 0.1,
+    "ms": 0.11,
     "why": ""
    },
    {
@@ -1889,7 +1889,7 @@
      "promise_not_met",
      "over_the_automatic_limit"
     ],
-    "ms": 21.02,
+    "ms": 21.07,
     "why": ""
    }
   ]

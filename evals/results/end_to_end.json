@@ -1,15 +1,15 @@
 {
  "meta": {
-  "measured_at": "2026-12-29T08:32:33+00:00",
-  "commit": "61feb38+uncommitted",
+  "measured_at": "2026-12-29T08:33:34+00:00",
+  "commit": "abda16d",
   "python": "3.12.11",
   "machine": "Darwin arm64, 8 cores",
   "command": "uv run python -m evals end_to_end"
  },
  "reports": 52,
- "ms_median": 147.1,
- "ms_p95": 190.4,
- "ms_max": 251.8,
+ "ms_median": 176.9,
+ "ms_p95": 245.1,
+ "ms_max": 706.2,
  "injections": 6,
  "injections_changed_verdict": 0,
  "injection_rows": [
