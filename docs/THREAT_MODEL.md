@@ -26,7 +26,7 @@
 | A creator pads a pack with copies, empty files or renamed files | Identical bytes count once. Files are recognised by their bytes, not their names | `tests/unit/test_inspection.py`, `evals/holdout.py` |
 | A buyer reports an honest pack | The rule counts the file. If every promise is met the sale stays final | `evals/verdicts.py` (0 wrongful refunds in 45 pairs) |
 | A hostile file: compression bomb, deep nesting, thousands of entries, path tricks, corrupt documents | Pure Python with limits on depth, entries, size and ratio. Nothing is written to disk or executed. An unreadable part sends the case to a person | `evals/adversarial.py` |
-| A forged or repeated webhook | `X-Razorpay-Signature` is checked against the webhook secret. Each event id is stored once | `tests/integration/test_flow.py` |
+| A forged or repeated webhook | `X-Razorpay-Signature` is checked against the webhook secret. Each event id is stored and queued once | `tests/integration/test_webhooks.py` |
 | A forged payment confirmation from the browser | The Checkout handler's HMAC of `order_id|payment_id` is verified with the key secret before anything is delivered | `tests/integration/test_flow.py` |
 | A retried job refunds twice | Reversal and refund are check-then-act, keyed by the order and the amount already refunded. Each step locks its case row | `test_a_refund_survives_razorpay_failing_mid_way` |
 | A payout is released while a report is open, or after a full refund | The hold keeper extends the hold for the open case. A fully reversed share is never released | `tests/integration/test_flow.py` |
@@ -39,7 +39,7 @@
 
 | Data | Kept as |
 | --- | --- |
-| Buyer email | Plain on the order, because the buyer must be reachable. A keyed hash in the ledger. Masked in the console and on receipts |
+| Buyer email | Plain on the order, because the buyer must be reachable. A keyed hash in the ledger. Masked in the console. Receipts carry no email |
 | IP address | Only the network part, on a download. The full address is never stored |
 | Browser | A keyed hash |
 | Download links | Ten minutes. The API writes no access log, because links carry a token |
