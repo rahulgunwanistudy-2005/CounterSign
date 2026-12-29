@@ -15,6 +15,7 @@ from opentelemetry.propagate import extract
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
+from apps.api.deps import agent_for_key
 from apps.api.idempotency import IdempotencyError
 from apps.api.limits import RateLimiter, wait_for
 from apps.api.mcp_server import build_mcp, mount_path
@@ -130,6 +131,12 @@ async def _guard(request: Request, call_next: Callable[[Request], Awaitable[Resp
         response: Response = JSONResponse({"detail": "Send a Content-Length header"}, 411)
     elif not size.isdigit() or int(size) > ceiling:
         response = JSONResponse({"detail": "The request is too large"}, 413)
+    elif path.startswith("/mcp") and _agent_name(request) is None:
+        response = JSONResponse(
+            {"detail": "Send an agent key: Authorization: Bearer <key>"},
+            401,
+            {"WWW-Authenticate": 'Bearer realm="countersign-mcp"'},
+        )
     elif path.startswith("/mcp") and (wait := _agent_wait(request)):
         response = JSONResponse(
             {"detail": "Too many requests. Try again soon."}, 429, {"Retry-After": str(wait)}
@@ -145,6 +152,12 @@ async def _guard(request: Request, call_next: Callable[[Request], Awaitable[Resp
         response = await call_next(request)
     response.headers.update(SECURITY_HEADERS)
     return response
+
+
+def _agent_name(request: Request) -> str | None:
+    """Agents identify themselves with a key from COUNTERSIGN_AGENT_KEYS."""
+    app: App = request.app.state.countersign
+    return agent_for_key(app, request.headers.get("authorization"))
 
 
 def _agent_wait(request: Request) -> int:

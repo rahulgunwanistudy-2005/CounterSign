@@ -178,7 +178,7 @@ export default function HowItWorks() {
         <p>
           The platform needs three things: send its Razorpay webhooks to CounterSign, publish each
           listing version when it changes, and put one button on the order page. Agents get the same
-          actions over MCP at <code>/mcp</code>.
+          actions over MCP at <code>/mcp</code>, with an agent key the platform issues.
         </p>
         <div className="table-wrap">
           <table>

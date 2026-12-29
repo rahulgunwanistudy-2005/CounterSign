@@ -5,6 +5,7 @@ stored once, so a repeated delivery does nothing. The work itself runs as a job,
 database never makes Razorpay retry.
 """
 
+import hashlib
 import json
 from typing import Any
 
@@ -26,7 +27,8 @@ async def receive(app: App, body: bytes, signature: str, event_id: str) -> bool:
         return False
     event = json.loads(body)
     kind = str(event.get("event", ""))
-    event_id = event_id or f"{kind}:{event.get('created_at')}:{hash(body)}"
+    # Razorpay always sends X-Razorpay-Event-Id. The fallback must be stable across processes.
+    event_id = event_id or f"{kind}:{hashlib.sha256(body).hexdigest()}"
     async with app.sessions.begin() as db:
         stored = await db.scalar(
             insert(WebhookEvent)
