@@ -6,10 +6,12 @@ const development = process.env.NODE_ENV === "development";
 const policy = [
   "default-src 'self'",
   // Next's hydration scripts are inline. Pages are static, so a nonce is not possible here.
-  `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${development ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `connect-src 'self' ${api}`,
-  "img-src 'self' data:",
+  `connect-src 'self' ${api} https://api.razorpay.com https://lumberjack.razorpay.com`,
+  // Razorpay Checkout opens its payment sheet in a frame.
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+  "img-src 'self' data: blob: https://cdn.razorpay.com",
   "font-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -32,7 +34,8 @@ const config: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), publickey-credentials-get=(self)",
+            value:
+              'camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com")',
           },
         ],
       },

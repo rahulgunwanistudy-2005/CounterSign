@@ -1,18 +1,23 @@
 import localFont from "next/font/local";
 
-const ui = localFont({
-  src: "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
-  weight: "400 700",
-  variable: "--font-ui",
+// Anek Latin by Ek Type (OFL). The basic Latin file has no rupee sign, so the latin-ext file
+// is a second family behind it and supplies ₹.
+const anek = localFont({
+  src: "../node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-wdth-normal.woff2",
+  weight: "100 800",
+  variable: "--font-anek",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
 });
 
-const display = localFont({
-  src: "../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
-  weight: "400",
-  variable: "--font-display",
-  adjustFontFallback: "Times New Roman",
+const anekExtended = localFont({
+  src: "../node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-ext-wdth-normal.woff2",
+  weight: "100 800",
+  variable: "--font-anek-ext",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
+  preload: false,
 });
 
+// Hashes only. Nothing else on the site is set in a monospace face.
 const mono = localFont({
   src: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
   weight: "400",
@@ -20,4 +25,4 @@ const mono = localFont({
   preload: false,
 });
 
-export const fonts = `${ui.variable} ${display.variable} ${mono.variable}`;
+export const fonts = `${anek.variable} ${anekExtended.variable} ${mono.variable}`;

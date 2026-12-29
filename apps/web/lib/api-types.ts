@@ -38,7 +38,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/webhooks/stripe": {
+    "/webhooks/razorpay": {
         parameters: {
             query?: never;
             header?: never;
@@ -47,45 +47,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Stripe Webhook */
-        post: operations["stripe_webhook_webhooks_stripe_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/agent-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Agent Request
-         * @description Ask for help with an order. The bearer token is the order token from checkout.
-         */
-        post: operations["agent_request_v1_agent_requests_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/.well-known/ucp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Ucp Profile */
-        get: operations["ucp_profile__well_known_ucp_get"];
-        put?: never;
-        post?: never;
+        /** Razorpay Webhook */
+        post: operations["razorpay_webhook_webhooks_razorpay_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -99,8 +62,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Signing Keys */
-        get: operations["signing_keys__well_known_countersign_keys_json_get"];
+        /**
+         * Public Keys
+         * @description The keys that sign ledger entries, checkpoints and receipts.
+         */
+        get: operations["public_keys__well_known_countersign_keys_json_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -109,15 +75,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/config": {
+    "/v1/stores": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Config */
-        get: operations["config_v1_config_get"];
+        /** Stores */
+        get: operations["stores_v1_stores_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -126,15 +92,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/storefronts": {
+    "/v1/stores/{handle}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Storefronts */
-        get: operations["list_storefronts_v1_storefronts_get"];
+        /** Store */
+        get: operations["store_v1_stores__handle__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -143,15 +109,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/storefronts/{handle}": {
+    "/v1/stores/{handle}/products/{slug}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Storefront */
-        get: operations["get_storefront_v1_storefronts__handle__get"];
+        /** Product */
+        get: operations["product_v1_stores__handle__products__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stores/{handle}/products/{slug}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Checkout */
+        post: operations["start_checkout_v1_stores__handle__products__slug__checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description Razorpay Checkout's success handler posts here. The signature is checked first.
+         */
+        post: operations["confirm_v1_orders__order_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buyer/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Order */
+        get: operations["my_order_v1_buyer_order_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download */
+        get: operations["download_v1_download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buyer/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report
+         * @description 'Missing a download or spotted an issue?' The note is read, never obeyed.
+         */
+        post: operations["report_v1_buyer_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Case */
+        get: operations["case_v1_cases__case_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -167,8 +241,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Receipt */
-        get: operations["get_receipt_v1_receipts__order_id__get"];
+        /**
+         * Receipt
+         * @description A signed bundle the buyer (or anyone they share it with) can check offline.
+         */
+        get: operations["receipt_v1_receipts__order_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -177,15 +254,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/trust": {
+    "/v1/console/{handle}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Trust */
-        get: operations["get_trust_v1_trust_get"];
+        /** Console */
+        get: operations["console_v1_console__handle__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -194,15 +271,18 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/ledger/{handle}": {
+    "/v1/console/{handle}/products/{slug}/check": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Ledger */
-        get: operations["get_ledger_v1_ledger__handle__get"];
+        /**
+         * Check Listing
+         * @description Run the buyer's check on a listing and its file before any buyer has to.
+         */
+        get: operations["check_listing_v1_console__handle__products__slug__check_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -211,7 +291,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/checkouts": {
+    "/v1/console/cases/{case_id}/decision": {
         parameters: {
             query?: never;
             header?: never;
@@ -220,15 +300,32 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start */
-        post: operations["start_v1_checkouts_post"];
+        /** Decide */
+        post: operations["decide_v1_console_cases__case_id__decision_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/checkouts/{session_id}/pay": {
+    "/v1/console/cases/{case_id}/fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fix */
+        post: operations["fix_v1_console_cases__case_id__fix_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sim/razorpay/pay": {
         parameters: {
             query?: never;
             header?: never;
@@ -238,285 +335,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Pay */
-        post: operations["pay_v1_checkouts__session_id__pay_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/buyer/order": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Order */
-        get: operations["get_order_v1_buyer_order_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/buyer/passkey/begin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Begin Passkey */
-        post: operations["begin_passkey_v1_buyer_passkey_begin_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/buyer/passkey/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Register Passkey */
-        post: operations["register_passkey_v1_buyer_passkey_register_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/buyer/passkey/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm Passkey */
-        post: operations["confirm_passkey_v1_buyer_passkey_confirm_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/buyer/email/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm Email */
-        post: operations["confirm_email_v1_buyer_email_confirm_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/buyer/files/{delivery_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Make Download Link */
-        post: operations["make_download_link_v1_buyer_files__delivery_id__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/files/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Download */
-        get: operations["download_v1_files__token__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/console": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Console */
-        get: operations["get_console_v1_console_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/console/orders/{order_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Order */
-        get: operations["get_order_v1_console_orders__order_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/console/orders/{order_id}/timeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Timeline */
-        get: operations["get_timeline_v1_console_orders__order_id__timeline_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/console/disputes/{dispute_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Dispute */
-        get: operations["get_dispute_v1_console_disputes__dispute_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/console/disputes/{dispute_id}/packet.pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Packet */
-        get: operations["get_packet_v1_console_disputes__dispute_id__packet_pdf_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/console/traces/{trace_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Trace */
-        get: operations["get_trace_v1_console_traces__trace_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/demo/puzzle": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Puzzle */
-        get: operations["puzzle_v1_demo_puzzle_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/demo/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Run
-         * @description Server-sent events: one per agent step, then the finished order.
-         */
-        post: operations["run_v1_demo_runs_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/demo/orders/{order_id}/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Follow
-         * @description Stream ledger entries for one order as they are written.
-         */
-        get: operations["follow_v1_demo_orders__order_id__events_get"];
-        put?: never;
-        post?: never;
+        post: operations["pay_sim_razorpay_pay_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -527,1224 +346,207 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /**
-         * AccountType
-         * @enum {string}
-         */
-        AccountType: "guest" | "registered" | "business";
-        /** AcquirerDetails */
-        AcquirerDetails: {
+        /** Body_fix_v1_console_cases__case_id__fix_post */
+        Body_fix_v1_console_cases__case_id__fix_post: {
+            /** File */
+            file: string;
             /**
-             * Acquirer Bin
-             * @description The Acquirer BIN (directory-server specific).
+             * Filename
+             * @default
              */
-            acquirer_bin: string;
-            /**
-             * Acquirer Country
-             * @description Two-letter ISO 3166-1 alpha-2 country code.
-             */
-            acquirer_country: string;
-            /**
-             * Acquirer Merchant Id
-             * @description The Merchant ID assigned by the acquirer.
-             */
-            acquirer_merchant_id: string;
-            /**
-             * Merchant Name
-             * @description Merchant name assigned by the acquirer.
-             */
-            merchant_name: string;
-            /**
-             * Requestor Id
-             * @description Requestor ID (if required by the directory server).
-             */
-            requestor_id?: string | null;
+            filename: string;
         };
-        /** Address */
-        Address: {
-            /**
-             * Name
-             * @description Recipient name for this address
-             */
-            name: string;
-            /**
-             * Line One
-             * @description Primary street address line
-             */
-            line_one: string;
-            /**
-             * Line Two
-             * @description Secondary address line (apartment, suite, etc.)
-             */
-            line_two?: string | null;
-            /**
-             * City
-             * @description City name
-             */
-            city: string;
-            /**
-             * State
-             * @description State or province code
-             */
-            state: string;
-            /**
-             * Country
-             * @description ISO 3166-1 alpha-2 country code
-             */
-            country: string;
-            /**
-             * Postal Code
-             * @description Postal or ZIP code
-             */
-            postal_code: string;
-        };
-        /** Adjustment */
-        Adjustment: {
-            /**
-             * Id
-             * @description Adjustment identifier
-             */
-            id: string;
-            /**
-             * Type
-             * @description Type of adjustment. Implementations MUST accept unrecognized values gracefully. Defined values: 'refund', 'credit', 'return', 'exchange', 'price_adjustment', 'cancellation', 'dispute'. Use 'refund' for both full and partial refunds (distinguish by amount). 'credit' replaces 'store_credit'. 'dispute' covers chargebacks.
-             */
-            type: string;
-            /**
-             * Occurred At
-             * Format: date-time
-             * @description RFC 3339 timestamp when this adjustment occurred
-             */
-            occurred_at: string;
-            /**
-             * Status
-             * @description Adjustment status. Implementations MUST accept unrecognized values gracefully. Defined values: 'pending', 'completed', 'failed'.
-             */
-            status: string;
-            /**
-             * Line Items
-             * @description Which line items and quantities are affected (optional for order-level adjustments)
-             */
-            line_items?: components["schemas"]["LineItemReference"][] | null;
-            /**
-             * Amount
-             * @description Total amount credited to the buyer in minor currency units, inclusive of any applicable tax
-             */
-            amount?: number | null;
-            /**
-             * Currency
-             * @description ISO 4217 currency code
-             */
-            currency?: string | null;
-            /**
-             * Description
-             * @description Human-readable reason (e.g., 'Defective item')
-             */
-            description?: string | null;
-            /**
-             * Reason
-             * @description Structured reason code
-             */
-            reason?: string | null;
-        };
-        /**
-         * AffiliateAttribution
-         * @description Optional affiliate attribution data for crediting third-party publishers.
-         *     Write-only: not returned in responses. See RFC: Affiliate Attribution.
-         *
-         *     Forward compatibility: Servers SHOULD ignore unknown fields to support future extensions (per RFC §8.2).
-         * @example {
-         *       "campaign_id": "camp_summer2026",
-         *       "expires_at": "2026-02-11T11:00:00Z",
-         *       "issued_at": "2026-02-11T10:00:00Z",
-         *       "provider": "impact.com",
-         *       "publisher_id": "pub_123",
-         *       "source": {
-         *         "type": "url",
-         *         "url": "https://example.com/product-review"
-         *       },
-         *       "token": "atp_01J8Z3WXYZ9ABC",
-         *       "touchpoint": "first"
-         *     }
-         */
-        AffiliateAttribution: components["schemas"]["AffiliateAttribution1"] | components["schemas"]["AffiliateAttribution2"];
-        /** AffiliateAttribution1 */
-        AffiliateAttribution1: {
-            /**
-             * Provider
-             * @description Identifier for the attribution provider / affiliate network namespace (e.g., 'impact.com').
-             */
-            provider: string;
-            /**
-             * Token
-             * @description Opaque provider-issued token for fraud-resistant validation. Treat as secret.
-             */
-            token: string;
-            /**
-             * Publisher Id
-             * @description Provider-scoped affiliate/publisher identifier. Required if token is omitted.
-             */
-            publisher_id?: string | null;
-            /**
-             * Campaign Id
-             * @description Provider-scoped campaign identifier.
-             */
-            campaign_id?: string | null;
-            /**
-             * Creative Id
-             * @description Provider-scoped creative identifier.
-             */
-            creative_id?: string | null;
-            /**
-             * Sub Id
-             * @description Provider-scoped sub-tracking identifier.
-             */
-            sub_id?: string | null;
-            source?: components["schemas"]["AffiliateAttributionSource"] | null;
-            /**
-             * Issued At
-             * @description RFC3339 timestamp when the attribution token was issued.
-             */
-            issued_at?: string | null;
-            /**
-             * Expires At
-             * @description RFC3339 timestamp when the attribution token expires.
-             */
-            expires_at?: string | null;
-            metadata?: components["schemas"]["AffiliateAttributionMetadata"] | null;
-            /**
-             * @description Attribution touchpoint type. Use 'first' when capturing at session creation,
-             *     'last' when capturing at completion. Enables multi-touch attribution models.
-             */
-            touchpoint?: components["schemas"]["Touchpoint"] | null;
-        };
-        /** AffiliateAttribution2 */
-        AffiliateAttribution2: {
-            /**
-             * Provider
-             * @description Identifier for the attribution provider / affiliate network namespace (e.g., 'impact.com').
-             */
-            provider: string;
-            /**
-             * Token
-             * @description Opaque provider-issued token for fraud-resistant validation. Treat as secret.
-             */
-            token?: string | null;
-            /**
-             * Publisher Id
-             * @description Provider-scoped affiliate/publisher identifier. Required if token is omitted.
-             */
-            publisher_id: string;
-            /**
-             * Campaign Id
-             * @description Provider-scoped campaign identifier.
-             */
-            campaign_id?: string | null;
-            /**
-             * Creative Id
-             * @description Provider-scoped creative identifier.
-             */
-            creative_id?: string | null;
-            /**
-             * Sub Id
-             * @description Provider-scoped sub-tracking identifier.
-             */
-            sub_id?: string | null;
-            source?: components["schemas"]["AffiliateAttributionSource"] | null;
-            /**
-             * Issued At
-             * @description RFC3339 timestamp when the attribution token was issued.
-             */
-            issued_at?: string | null;
-            /**
-             * Expires At
-             * @description RFC3339 timestamp when the attribution token expires.
-             */
-            expires_at?: string | null;
-            metadata?: components["schemas"]["AffiliateAttributionMetadata"] | null;
-            /**
-             * @description Attribution touchpoint type. Use 'first' when capturing at session creation,
-             *     'last' when capturing at completion. Enables multi-touch attribution models.
-             */
-            touchpoint?: components["schemas"]["Touchpoint"] | null;
-        };
-        /** AffiliateAttributionMetadata */
-        AffiliateAttributionMetadata: {
-            [key: string]: string | number | boolean;
-        };
-        /** AffiliateAttributionSource */
-        AffiliateAttributionSource: {
-            /** @description The type of attribution source. */
-            type: components["schemas"]["Type"];
-            /**
-             * Url
-             * @description Canonical content URL when type is 'url'.
-             */
-            url?: string | null;
-        };
-        /** AgentRequestView */
-        AgentRequestView: {
+        /** CaseSummary */
+        CaseSummary: {
             /** Id */
             id: string;
-            /** Order Id */
-            order_id: string;
-            /** Agent */
-            agent: string | null;
-            /** Text */
-            text: string;
-            /** Extracted */
-            extracted: {
-                [key: string]: unknown;
-            } | null;
-            /** Extractor */
-            extractor: string;
+            /** Status */
+            status: string;
             /** Outcome */
-            outcome: string;
-            /** Reasons */
-            reasons: string[];
-            /** Amount */
-            amount: number;
+            outcome: string | null;
+            /** Refund */
+            refund: number;
+            /** Refund Label */
+            refund_label: string;
             /**
-             * At
+             * Opened At
              * Format: date-time
              */
-            at: string;
-        };
-        /** AppliedDiscount */
-        AppliedDiscount: {
-            /**
-             * Id
-             * @description Unique identifier for this applied discount instance.
-             */
-            id: string;
-            /**
-             * Code
-             * @description The discount code entered by the user. Omitted for automatic discounts.
-             */
-            code?: string | null;
-            coupon: components["schemas"]["Coupon"];
-            /**
-             * Amount
-             * @description Total discount amount in minor (cents) currency units.
-             */
-            amount: number;
-            /**
-             * Automatic
-             * @description True if applied automatically by merchant rules (no code required).
-             * @default false
-             */
-            automatic: boolean | null;
-            /**
-             * Start
-             * @description RFC 3339 timestamp when the discount became active.
-             */
-            start?: string | null;
-            /**
-             * End
-             * @description RFC 3339 timestamp when the discount expires.
-             */
-            end?: string | null;
-            /** @description Allocation method. 'each' = applied independently per item. 'across' = split proportionally by value. */
-            method?: components["schemas"]["Method"] | null;
-            /**
-             * Priority
-             * @description Stacking order for discount calculation. Lower numbers applied first (1 = first).
-             */
-            priority?: number | null;
-            /**
-             * Allocations
-             * @description Breakdown of where this discount was allocated. Sum of allocation amounts equals total amount.
-             */
-            allocations?: components["schemas"]["DiscountAllocation"][] | null;
-        };
-        /** AuthenticationMetadata */
-        AuthenticationMetadata: {
-            /** @description Details about the acquirer used for this 3DS Authentication. This object MUST be present. */
-            acquirer_details: components["schemas"]["AcquirerDetails"];
-            /** @description The 3DS directory server used for this Authentication. */
-            directory_server: components["schemas"]["DirectoryServer"];
-            /** @description Contains additional details on the seller's preference for the 3DS authentication flow. Sellers MAY request a preference, but issuers ultimately decide the actual flow. */
-            flow_preference?: components["schemas"]["FlowPreference"] | null;
-        } & {
-            [key: string]: unknown;
-        };
-        /** AuthenticationResult */
-        AuthenticationResult: {
-            /**
-             * @description The outcome of this 3DS Authentication.
-             * @example authenticated
-             */
-            outcome: components["schemas"]["Outcome"];
-            /** @description Detailed authentication data. This field is required when the outcome is 'authenticated', 'informational', or 'attempt_acknowledged'. */
-            outcome_details?: components["schemas"]["OutcomeDetails"] | null;
-        };
-        /**
-         * AuthenticationStatus
-         * @enum {string}
-         */
-        AuthenticationStatus: "authenticated" | "guest" | "requires_signin";
-        /**
-         * AvailabilityStatus
-         * @enum {string}
-         */
-        AvailabilityStatus: "in_stock" | "low_stock" | "out_of_stock" | "backorder" | "pre_order";
-        /** Buyer */
-        Buyer: {
-            /**
-             * First Name
-             * @description Buyer's first name
-             */
-            first_name?: string | null;
-            /**
-             * Last Name
-             * @description Buyer's last name
-             */
-            last_name?: string | null;
-            /**
-             * Full Name
-             * @description Buyer's full name
-             */
-            full_name?: string | null;
-            /**
-             * Email
-             * Format: email
-             * @description Buyer's email address
-             */
-            email: string;
-            /**
-             * Phone Number
-             * @description Buyer's phone number
-             */
-            phone_number?: string | null;
-            /**
-             * Customer Id
-             * @description Merchant's internal customer identifier
-             */
-            customer_id?: string | null;
-            /** @description Type of buyer account */
-            account_type?: components["schemas"]["AccountType"] | null;
-            /** @description Buyer's authentication status */
-            authentication_status?: components["schemas"]["AuthenticationStatus"] | null;
-            company?: components["schemas"]["CompanyInfo"] | null;
-            loyalty?: components["schemas"]["LoyaltyInfo"] | null;
-            tax_exemption?: components["schemas"]["TaxExemption"] | null;
-        };
-        /** BuyerView */
-        BuyerView: {
-            /** Order Id */
-            order_id: string;
-            /** Creator */
-            creator: string;
-            /** Agent */
-            agent: string | null;
-            /** Channel */
-            channel: string;
+            opened_at: string;
+            /** Product */
+            product: string;
             /** Buyer */
             buyer: string;
-            /** Lines */
-            lines: components["schemas"]["LineView"][];
+        };
+        /** CaseView */
+        CaseView: {
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Open */
+            open: boolean;
+            /** Remedy */
+            remedy: string;
+            /** Note */
+            note: string;
+            /** Note Reading */
+            note_reading: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Closed At */
+            closed_at: string | null;
+            /** Fix Due */
+            fix_due: string | null;
+            /** Creator Note */
+            creator_note: string | null;
+            /** Order Id */
+            order_id: string;
+            /** Product */
+            product: string;
+            creator: components["schemas"]["CreatorCard"];
+            /** Amount */
+            amount: number;
+            /** Amount Label */
+            amount_label: string;
+            /** Paid At */
+            paid_at: string | null;
+            /** Simulated */
+            simulated: boolean;
+            listing: components["schemas"]["ListingView"];
+            /** Claims */
+            claims: {
+                [key: string]: unknown;
+            } | null;
+            /** Inspection */
+            inspection: {
+                [key: string]: unknown;
+            } | null;
+            /** Verdict */
+            verdict: {
+                [key: string]: unknown;
+            } | null;
+            /** Explanation */
+            explanation: {
+                [key: string]: unknown;
+            } | null;
+            /** Refund */
+            refund: number;
+            /** Refund Label */
+            refund_label: string;
+            /** Refunds */
+            refunds: components["schemas"]["RefundView"][];
+            payout: components["schemas"]["PayoutView"] | null;
+            /** Steps */
+            steps: components["schemas"]["StepView"][];
+            /** Entries */
+            entries: components["schemas"]["EntryView"][];
+            /** Rule */
+            rule: string;
+            /** Trace Id */
+            trace_id: string | null;
+        };
+        /** CheckoutStarted */
+        CheckoutStarted: {
+            /** Order Id */
+            order_id: string;
+            /** Razorpay Order Id */
+            razorpay_order_id: string;
+            /** Key Id */
+            key_id: string;
             /** Amount */
             amount: number;
             /** Currency */
             currency: string;
-            /** Status */
-            status: string;
-            /** Paid At */
-            paid_at: string | null;
-            /** Cart Hash */
-            cart_hash: string;
-            /** Consents */
-            consents: components["schemas"]["ConsentView"][];
-            /** Files */
-            files: components["schemas"]["FileView"][];
-            /** Disputed */
-            disputed: boolean;
-        };
-        /** Capabilities */
-        Capabilities: {
-            payment?: components["schemas"]["Payment"] | null;
-            interventions?: components["schemas"]["InterventionCapabilities"] | null;
-            /**
-             * Extensions
-             * @description Extensions supported by the party.
-             *     Requests: array of extension identifiers.
-             *     Responses: array of extension declaration objects.
-             */
-            extensions?: components["schemas"]["Extensions"] | components["schemas"]["Extensions1"] | null;
-        };
-        /**
-         * CertificateType
-         * @enum {string}
-         */
-        CertificateType: "resale" | "exempt_organization" | "government";
-        /** ChainView */
-        ChainView: {
+            /** Simulated */
+            simulated: boolean;
+            /** Product */
+            product: string;
             /** Creator */
             creator: string;
+        };
+        /** ConfirmPayment */
+        ConfirmPayment: {
+            /** Razorpay Payment Id */
+            razorpay_payment_id: string;
+            /** Razorpay Order Id */
+            razorpay_order_id: string;
+            /** Razorpay Signature */
+            razorpay_signature: string;
+        };
+        /** Confirmed */
+        Confirmed: {
+            /** Order Id */
+            order_id: string;
+            /** Buyer Token */
+            buyer_token: string;
+        };
+        /** ConsoleView */
+        ConsoleView: {
+            creator: components["schemas"]["CreatorCard"];
+            stats: components["schemas"]["Stats"];
+            /** Orders */
+            orders: components["schemas"]["OrderRow"][];
+            /** Cases */
+            cases: components["schemas"]["CaseSummary"][];
+            /** Products */
+            products: components["schemas"]["ProductCard"][];
+            /** Simulated Payments */
+            simulated_payments: boolean;
+        };
+        /** CreatorCard */
+        CreatorCard: {
             /** Handle */
             handle: string;
             /** Name */
             name: string;
-            /** Size */
-            size: number;
-            /** Head Hash */
-            head_hash: string;
-            /** Checkpoint Size */
-            checkpoint_size: number;
-            /** Checkpoint At */
-            checkpoint_at: string | null;
+            /** Bio */
+            bio: string;
+            /** City */
+            city: string;
+            /** Route */
+            route: boolean;
         };
-        /** Challenge */
-        Challenge: {
-            /** @description Subtype of challenge preference. */
-            type?: components["schemas"]["Type8"] | null;
+        /** Decision */
+        Decision: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "refund" | "keep_final";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
-        /** CheckoutSession */
-        CheckoutSession: {
-            /**
-             * Id
-             * @description Unique identifier for the checkout session
-             */
-            id: string;
-            protocol?: components["schemas"]["ProtocolVersion"] | null;
-            capabilities: components["schemas"]["Capabilities"];
-            buyer?: components["schemas"]["Buyer"] | null;
-            /** @description Current status of the checkout session */
-            status: components["schemas"]["Status"];
-            /**
-             * Currency
-             * @description ISO 4217 settlement currency code
-             */
-            currency: string;
-            /**
-             * Presentment Currency
-             * @description ISO 4217 presentment currency code if different from settlement currency
-             */
-            presentment_currency?: string | null;
-            /**
-             * Exchange Rate
-             * @description Exchange rate from presentment to settlement currency
-             */
-            exchange_rate?: number | null;
-            /**
-             * Exchange Rate Timestamp
-             * @description RFC 3339 timestamp when exchange rate was determined
-             */
-            exchange_rate_timestamp?: string | null;
-            /**
-             * Locale
-             * @description Locale code (e.g., 'en-US') for localizing content
-             */
-            locale?: string | null;
-            /**
-             * Timezone
-             * @description IANA timezone identifier (e.g., 'America/New_York')
-             */
-            timezone?: string | null;
-            /**
-             * Line Items
-             * @description Line items in the checkout session
-             */
-            line_items: components["schemas"]["LineItem"][];
-            fulfillment_details?: components["schemas"]["FulfillmentDetails"] | null;
-            /**
-             * Fulfillment Options
-             * @description Available fulfillment options
-             */
-            fulfillment_options: (components["schemas"]["FulfillmentOptionShipping"] | components["schemas"]["FulfillmentOptionDigital"] | components["schemas"]["FulfillmentOptionPickup"] | components["schemas"]["FulfillmentOptionLocalDelivery"])[];
-            /**
-             * Selected Fulfillment Options
-             * @description Currently selected fulfillment options
-             */
-            selected_fulfillment_options?: components["schemas"]["SelectedFulfillmentOption"][] | null;
-            /**
-             * Fulfillment Groups
-             * @description Optional grouping of line items by fulfillment method
-             */
-            fulfillment_groups?: components["schemas"]["FulfillmentGroup"][] | null;
-            /**
-             * Totals
-             * @description Cart-level totals breakdown
-             */
-            totals: components["schemas"]["Total"][];
-            /**
-             * Messages
-             * @description Messages to communicate with the buyer (info, warnings, errors)
-             */
-            messages: (components["schemas"]["MessageInfo"] | components["schemas"]["MessageWarning"] | components["schemas"]["MessageError"])[];
-            /**
-             * Links
-             * @description Relevant links (terms, policies, support)
-             */
-            links: components["schemas"]["Link"][];
-            authentication_metadata?: components["schemas"]["AuthenticationMetadata"] | null;
-            /**
-             * Created At
-             * @description RFC 3339 timestamp when the session was created
-             */
-            created_at?: string | null;
-            /**
-             * Updated At
-             * @description RFC 3339 timestamp of last update
-             */
-            updated_at?: string | null;
-            /**
-             * Expires At
-             * @description RFC 3339 timestamp when the session expires
-             */
-            expires_at?: string | null;
-            /**
-             * Continue Url
-             * @description URL to continue or resume the checkout session
-             */
-            continue_url?: string | null;
-            /**
-             * Metadata
-             * @description Arbitrary metadata for merchant use
-             */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Quote Id
-             * @description Quote identifier if this session is based on a quote
-             */
-            quote_id?: string | null;
-            /**
-             * Quote Expires At
-             * @description RFC 3339 timestamp when the quote expires
-             */
-            quote_expires_at?: string | null;
-            /**
-             * Marketing Consent Options
-             * @description Marketing consent options the seller offers. When present, the agent SHOULD display these to the buyer before checkout completion. Agents MAY selectively surface a subset of options; options not surfaced MUST be omitted from marketing_consents. When absent, the agent MUST NOT surface any marketing consent UI. An empty array is equivalent to absent.
-             */
-            marketing_consent_options?: components["schemas"]["MarketingConsentOption"][] | null;
-            /** @description Discount extension: submitted codes and applied discounts. Present when the 'discount' extension is active. */
-            discounts?: components["schemas"]["DiscountsResponse"] | null;
-        };
-        /** CheckoutSessionCompleteRequest */
-        CheckoutSessionCompleteRequest: {
-            buyer?: components["schemas"]["Buyer"] | null;
-            payment_data: components["schemas"]["PaymentData"];
-            authentication_result?: components["schemas"]["AuthenticationResult"] | null;
-            affiliate_attribution?: components["schemas"]["AffiliateAttribution"] | null;
-            risk_signals?: components["schemas"]["RiskSignals"] | null;
-            /**
-             * Marketing Consents
-             * @description Buyer's marketing consent decisions. Agents SHOULD include an entry for each consent option surfaced to the buyer. Options not surfaced MUST be omitted -- omission preserves existing subscription state. Sellers SHOULD ignore entries in marketing_consents that do not correspond to a channel in marketing_consent_options.
-             */
-            marketing_consents?: components["schemas"]["MarketingConsent"][] | null;
-        };
-        /** CheckoutSessionCreateRequest */
-        CheckoutSessionCreateRequest: {
-            buyer?: components["schemas"]["Buyer"] | null;
-            /**
-             * Line Items
-             * @description Items to add to the checkout session
-             */
-            line_items: components["schemas"]["Item"][];
-            /**
-             * Currency
-             * @description ISO 4217 currency code
-             */
-            currency: string;
-            fulfillment_details?: components["schemas"]["FulfillmentDetails"] | null;
-            capabilities: components["schemas"]["Capabilities"];
-            /**
-             * Fulfillment Groups
-             * @description Grouping of items by fulfillment method
-             */
-            fulfillment_groups?: components["schemas"]["FulfillmentGroup"][] | null;
-            affiliate_attribution?: components["schemas"]["AffiliateAttribution"] | null;
-            /**
-             * Coupons
-             * @description DEPRECATED: Use discounts.codes instead. Discount codes to apply.
-             */
-            coupons?: string[] | null;
-            /** @description Discount codes to apply to the checkout session. */
-            discounts?: components["schemas"]["DiscountsRequest"] | null;
-            /**
-             * Locale
-             * @description Locale code for localizing content (e.g., 'en-US')
-             */
-            locale?: string | null;
-            /**
-             * Timezone
-             * @description IANA timezone identifier (e.g., 'America/New_York')
-             */
-            timezone?: string | null;
-            /**
-             * Quote Id
-             * @description Quote identifier if this session is based on a quote
-             */
-            quote_id?: string | null;
-            /**
-             * Metadata
-             * @description Arbitrary metadata for merchant use
-             */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        /** CheckoutSessionUpdateRequest */
-        CheckoutSessionUpdateRequest: {
-            buyer?: components["schemas"]["Buyer"] | null;
-            /**
-             * Line Items
-             * @description Items to update in the checkout session
-             */
-            line_items?: components["schemas"]["Item"][] | null;
-            fulfillment_details?: components["schemas"]["FulfillmentDetails"] | null;
-            /**
-             * Fulfillment Groups
-             * @description Updated fulfillment groupings
-             */
-            fulfillment_groups?: components["schemas"]["FulfillmentGroup"][] | null;
-            /**
-             * Selected Fulfillment Options
-             * @description Fulfillment option selected by the buyer
-             */
-            selected_fulfillment_options?: components["schemas"]["SelectedFulfillmentOption"][] | null;
-            /**
-             * Coupons
-             * @description DEPRECATED: Use discounts.codes instead. Discount codes to apply.
-             */
-            coupons?: string[] | null;
-            /** @description Discount codes to apply. Replaces previously submitted codes. */
-            discounts?: components["schemas"]["DiscountsRequest"] | null;
-        };
-        /** CheckoutSessionWithOrder */
-        CheckoutSessionWithOrder: {
-            /**
-             * Id
-             * @description Unique identifier for the checkout session
-             */
-            id: string;
-            protocol?: components["schemas"]["ProtocolVersion"] | null;
-            capabilities: components["schemas"]["Capabilities"];
-            buyer?: components["schemas"]["Buyer"] | null;
-            /** @description Current status of the checkout session */
-            status: components["schemas"]["Status"];
-            /**
-             * Currency
-             * @description ISO 4217 settlement currency code
-             */
-            currency: string;
-            /**
-             * Presentment Currency
-             * @description ISO 4217 presentment currency code if different from settlement currency
-             */
-            presentment_currency?: string | null;
-            /**
-             * Exchange Rate
-             * @description Exchange rate from presentment to settlement currency
-             */
-            exchange_rate?: number | null;
-            /**
-             * Exchange Rate Timestamp
-             * @description RFC 3339 timestamp when exchange rate was determined
-             */
-            exchange_rate_timestamp?: string | null;
-            /**
-             * Locale
-             * @description Locale code (e.g., 'en-US') for localizing content
-             */
-            locale?: string | null;
-            /**
-             * Timezone
-             * @description IANA timezone identifier (e.g., 'America/New_York')
-             */
-            timezone?: string | null;
-            /**
-             * Line Items
-             * @description Line items in the checkout session
-             */
-            line_items: components["schemas"]["LineItem"][];
-            fulfillment_details?: components["schemas"]["FulfillmentDetails"] | null;
-            /**
-             * Fulfillment Options
-             * @description Available fulfillment options
-             */
-            fulfillment_options: (components["schemas"]["FulfillmentOptionShipping"] | components["schemas"]["FulfillmentOptionDigital"] | components["schemas"]["FulfillmentOptionPickup"] | components["schemas"]["FulfillmentOptionLocalDelivery"])[];
-            /**
-             * Selected Fulfillment Options
-             * @description Currently selected fulfillment options
-             */
-            selected_fulfillment_options?: components["schemas"]["SelectedFulfillmentOption"][] | null;
-            /**
-             * Fulfillment Groups
-             * @description Optional grouping of line items by fulfillment method
-             */
-            fulfillment_groups?: components["schemas"]["FulfillmentGroup"][] | null;
-            /**
-             * Totals
-             * @description Cart-level totals breakdown
-             */
-            totals: components["schemas"]["Total"][];
-            /**
-             * Messages
-             * @description Messages to communicate with the buyer (info, warnings, errors)
-             */
-            messages: (components["schemas"]["MessageInfo"] | components["schemas"]["MessageWarning"] | components["schemas"]["MessageError"])[];
-            /**
-             * Links
-             * @description Relevant links (terms, policies, support)
-             */
-            links: components["schemas"]["Link"][];
-            authentication_metadata?: components["schemas"]["AuthenticationMetadata"] | null;
-            /**
-             * Created At
-             * @description RFC 3339 timestamp when the session was created
-             */
-            created_at?: string | null;
-            /**
-             * Updated At
-             * @description RFC 3339 timestamp of last update
-             */
-            updated_at?: string | null;
-            /**
-             * Expires At
-             * @description RFC 3339 timestamp when the session expires
-             */
-            expires_at?: string | null;
-            /**
-             * Continue Url
-             * @description URL to continue or resume the checkout session
-             */
-            continue_url?: string | null;
-            /**
-             * Metadata
-             * @description Arbitrary metadata for merchant use
-             */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Quote Id
-             * @description Quote identifier if this session is based on a quote
-             */
-            quote_id?: string | null;
-            /**
-             * Quote Expires At
-             * @description RFC 3339 timestamp when the quote expires
-             */
-            quote_expires_at?: string | null;
-            /**
-             * Marketing Consent Options
-             * @description Marketing consent options the seller offers. When present, the agent SHOULD display these to the buyer before checkout completion. Agents MAY selectively surface a subset of options; options not surfaced MUST be omitted from marketing_consents. When absent, the agent MUST NOT surface any marketing consent UI. An empty array is equivalent to absent.
-             */
-            marketing_consent_options?: components["schemas"]["MarketingConsentOption"][] | null;
-            /** @description Discount extension: submitted codes and applied discounts. Present when the 'discount' extension is active. */
-            discounts?: components["schemas"]["DiscountsResponse"] | null;
-            order: components["schemas"]["Order"];
-        };
-        /** CheckpointView */
-        CheckpointView: {
-            /** Chain */
-            chain: string;
-            /** Size */
-            size: number;
-            /** Root */
-            root: string;
-            /** At */
-            at: string;
-            /** Key Id */
-            key_id: string;
-            /** Signature */
-            signature: string;
-        };
-        /**
-         * Code
-         * @enum {string}
-         */
-        Code: "low_stock" | "high_demand" | "shipping_delay" | "price_change" | "expiring_promotion" | "limited_availability" | "discount_code_expired" | "discount_code_invalid" | "discount_code_already_applied" | "discount_code_combination_disallowed" | "discount_code_minimum_not_met" | "discount_code_user_not_logged_in" | "discount_code_user_ineligible" | "discount_code_usage_limit_reached";
-        /**
-         * Code1
-         * @enum {string}
-         */
-        Code1: "missing" | "invalid" | "out_of_stock" | "payment_declined" | "requires_sign_in" | "requires_3ds" | "low_stock" | "quantity_exceeded" | "coupon_invalid" | "coupon_expired" | "minimum_not_met" | "maximum_exceeded" | "region_restricted" | "age_verification_required" | "approval_required" | "unsupported" | "not_found" | "conflict" | "rate_limited" | "expired" | "intervention_required";
-        /** CompanyInfo */
-        CompanyInfo: {
-            /**
-             * Name
-             * @description Company or organization name
-             */
-            name: string;
-            /**
-             * Tax Id
-             * @description Business tax identification number
-             */
-            tax_id?: string | null;
-            /**
-             * Department
-             * @description Department within the organization
-             */
-            department?: string | null;
-            /**
-             * Cost Center
-             * @description Cost center code for internal accounting
-             */
-            cost_center?: string | null;
-        };
-        /** ConsentView */
-        ConsentView: {
-            /** Level */
-            level: string;
-            /** Method */
-            method: string;
-            /**
-             * Verified At
-             * Format: date-time
-             */
-            verified_at: string;
-        };
-        /** ConsoleView */
-        ConsoleView: {
-            /** Payments Simulated */
-            payments_simulated: boolean;
-            /** Paid Orders */
-            paid_orders: number;
-            /** Held Amount */
-            held_amount: number;
-            /** Released Amount */
-            released_amount: number;
-            /** Open Disputes */
-            open_disputes: number;
-            /** Submitted Disputes */
-            submitted_disputes: number;
-            /** Seconds Per Policy Day */
-            seconds_per_policy_day: number;
-            /** Orders */
-            orders: components["schemas"]["OrderSummary"][];
-            /** Disputes */
-            disputes: components["schemas"]["DisputeSummary"][];
-            /** Requests */
-            requests: components["schemas"]["AgentRequestView"][];
-        };
-        /**
-         * ContentType
-         * @enum {string}
-         */
-        ContentType: "plain" | "markdown";
-        /** Coupon */
-        Coupon: {
-            /**
-             * Id
-             * @description Unique identifier for the coupon.
-             */
-            id: string;
-            /**
-             * Name
-             * @description Human-readable coupon name (e.g., 'Summer Sale 20% Off').
-             */
-            name: string;
-            /**
-             * Percent Off
-             * @description Percentage discount (0-100). Mutually exclusive with amount_off.
-             */
-            percent_off?: number | null;
-            /**
-             * Amount Off
-             * @description Fixed discount amount in minor currency units. Mutually exclusive with percent_off.
-             */
-            amount_off?: number | null;
-            /**
-             * Currency
-             * @description ISO 4217 currency code for amount_off. Required if amount_off is set.
-             */
-            currency?: string | null;
-            /** @description How long the discount applies. 'once' = single use, 'repeating' = multiple billing periods, 'forever' = indefinitely. */
-            duration?: components["schemas"]["Duration"] | null;
-            /**
-             * Duration In Months
-             * @description Number of months the coupon applies if duration is 'repeating'.
-             */
-            duration_in_months?: number | null;
-            /**
-             * Max Redemptions
-             * @description Maximum number of times this coupon can be redeemed across all customers.
-             */
-            max_redemptions?: number | null;
-            /**
-             * Times Redeemed
-             * @description Number of times this coupon has been redeemed.
-             */
-            times_redeemed?: number | null;
-            /**
-             * Metadata
-             * @description Arbitrary key-value metadata attached to the coupon.
-             */
-            metadata?: {
-                [key: string]: string;
-            } | null;
-        };
-        /** Credential */
-        Credential: {
-            /**
-             * Type
-             * @description Credential type (e.g., spt, wallet_token)
-             */
-            type: string;
-            /**
-             * Token
-             * @description Credential token value
-             */
-            token: string;
-        };
-        /** CustomAttribute */
-        CustomAttribute: {
-            /**
-             * Display Name
-             * @description Human-readable label for the attribute
-             */
-            display_name: string;
-            /**
-             * Value
-             * @description Attribute value
-             */
-            value: string;
-        };
-        /** DeliveryWindow */
-        DeliveryWindow: {
-            /**
-             * Start
-             * Format: date-time
-             * @description RFC 3339 timestamp for delivery window start
-             */
-            start: string;
-            /**
-             * End
-             * Format: date-time
-             * @description RFC 3339 timestamp for delivery window end
-             */
-            end: string;
-        };
-        /**
-         * DestinationType
-         * @enum {string}
-         */
-        DestinationType: "shipping" | "pickup" | "local_delivery" | "digital";
-        /** DigitalDelivery */
-        DigitalDelivery: {
-            /**
-             * Access Url
-             * @description URL to access digital content (download link, streaming page, etc.)
-             */
-            access_url?: string | null;
-            /**
-             * License Key
-             * @description License or activation key
-             */
-            license_key?: string | null;
-            /**
-             * Expires At
-             * @description When access expires (RFC 3339 timestamp)
-             */
-            expires_at?: string | null;
-        };
-        /** DimensionsInfo */
-        DimensionsInfo: {
-            /**
-             * Length
-             * @description Length dimension
-             */
-            length: number;
-            /**
-             * Width
-             * @description Width dimension
-             */
-            width: number;
-            /**
-             * Height
-             * @description Height dimension
-             */
-            height: number;
-            /** @description Unit of measurement for dimensions */
-            unit: components["schemas"]["Unit1"];
-        };
-        /**
-         * DirectoryServer
-         * @enum {string}
-         */
-        DirectoryServer: "american_express" | "mastercard" | "visa";
-        /** Disclosure */
-        Disclosure: {
-            /** @description Type of disclosure */
-            type: components["schemas"]["Type1"];
-            /** @description Format of the disclosure content. When set to 'markdown', content MUST conform to CommonMark (https://spec.commonmark.org/0.31.2/). Raw HTML elements MUST NOT be included. When set to 'plain', content is plain text with no formatting. */
-            content_type: components["schemas"]["ContentType"];
-            /**
-             * Content
-             * @description The disclosure text content. When content_type is 'markdown', this MUST be valid CommonMark with no raw HTML. Agents MUST render using a CommonMark-compliant parser with raw HTML output disabled or sanitized.
-             */
-            content: string;
-        };
-        /** DiscountAllocation */
-        DiscountAllocation: {
-            /**
-             * Path
-             * @description JSONPath to the allocation target (e.g., '$.line_items[0]', '$.totals.shipping').
-             */
-            path: string;
-            /**
-             * Amount
-             * @description Amount allocated to this target in minor (cents) currency units.
-             */
-            amount: number;
-        };
-        /** DiscountDetail */
-        DiscountDetail: {
-            /**
-             * Code
-             * @description Discount code if applicable
-             */
-            code?: string | null;
-            /** @description Type of discount */
-            type: components["schemas"]["Type2"];
-            /**
-             * Amount
-             * @description Discount amount in minor currency units (e.g. 100 cents for $1.00 or 100 for ¥100)
-             */
-            amount: number;
-            /**
-             * Description
-             * @description Human-readable discount description
-             */
-            description?: string | null;
-            /** @description Source of the discount */
-            source?: components["schemas"]["Source"] | null;
-        };
-        /**
-         * DiscountErrorCode
-         * @enum {string}
-         */
-        DiscountErrorCode: "discount_code_expired" | "discount_code_invalid" | "discount_code_already_applied" | "discount_code_combination_disallowed" | "discount_code_minimum_not_met" | "discount_code_user_not_logged_in" | "discount_code_user_ineligible" | "discount_code_usage_limit_reached";
-        /** DiscountsRequest */
-        DiscountsRequest: {
-            /**
-             * Codes
-             * @description Discount codes to apply. Case-insensitive. Replaces previously submitted codes. Send empty array to clear.
-             */
-            codes?: string[] | null;
-        };
-        /** DiscountsResponse */
-        DiscountsResponse: {
-            /**
-             * Codes
-             * @description Echo of submitted discount codes.
-             */
-            codes?: string[] | null;
-            /**
-             * Applied
-             * @description Discounts successfully applied (code-based and automatic).
-             */
-            applied?: components["schemas"]["AppliedDiscount"][] | null;
-            /**
-             * Rejected
-             * @description Discount codes that could not be applied, with reasons.
-             */
-            rejected?: components["schemas"]["RejectedDiscount"][] | null;
-        };
-        /**
-         * DisplayContext
-         * @enum {string}
-         */
-        DisplayContext: "native" | "webview" | "modal" | "redirect";
-        /** DisputeSummary */
-        DisputeSummary: {
+        /** DeliveryView */
+        DeliveryView: {
             /** Id */
             id: string;
-            /** Order Id */
-            order_id: string;
-            /** Reason */
-            reason: string;
-            /** Amount */
-            amount: number;
-            /** Currency */
-            currency: string;
-            /** Status */
-            status: string;
-            /** Stage */
-            stage: string;
+            /** Filename */
+            filename: string;
+            /** Size */
+            size: number;
+            /** Sha256 */
+            sha256: string;
             /**
-             * Opened At
+             * Delivered At
              * Format: date-time
              */
-            opened_at: string;
+            delivered_at: string;
+            /** Opens */
+            opens: number;
+            /** Download Token */
+            download_token: string | null;
         };
-        /** DisputeView */
-        DisputeView: {
-            /** Id */
-            id: string;
-            /** Order Id */
-            order_id: string;
-            /** Reason */
-            reason: string;
-            /** Amount */
-            amount: number;
-            /** Currency */
-            currency: string;
-            /** Status */
-            status: string;
-            /** Stage */
-            stage: string;
-            /**
-             * Opened At
-             * Format: date-time
-             */
-            opened_at: string;
-            /** Stripe Id */
-            stripe_id: string;
-            /** Outcome Source */
-            outcome_source: string;
-            /** Stages */
-            stages: string[];
-            /** Due By */
-            due_by: string | null;
-            /** Submitted At */
-            submitted_at: string | null;
-            /** Plan */
-            plan: {
-                [key: string]: unknown;
-            } | null;
-            /** Verifier */
-            verifier: {
-                [key: string]: unknown;
-            } | null;
-            /** Missing */
-            missing: string[];
-            /** Files */
-            files: {
-                [key: string]: string;
-            };
-            /** Model Calls */
-            model_calls: {
-                [key: string]: unknown;
-            }[];
-            /** Has Packet */
-            has_packet: boolean;
-        };
-        /** DownloadLink */
-        DownloadLink: {
-            /** Url */
-            url: string;
-        };
-        /**
-         * Duration
-         * @enum {string}
-         */
-        Duration: "once" | "repeating" | "forever";
-        /**
-         * ElectronicCommerceIndicator
-         * @enum {string}
-         */
-        ElectronicCommerceIndicator: "01" | "02" | "05" | "06" | "07";
-        /**
-         * Enforcement
-         * @enum {string}
-         */
-        Enforcement: "always" | "conditional" | "optional";
         /** EntryView */
         EntryView: {
             /** Seq */
@@ -1758,365 +560,25 @@ export interface components {
             at: string;
             /** Entry Hash */
             entry_hash: string;
+            /** Prev Hash */
+            prev_hash: string;
+            /** Key Id */
+            key_id: string;
+            /** Signature */
+            signature: string;
             /** Data */
             data: {
                 [key: string]: unknown;
             };
         };
-        /** EstimatedDelivery */
-        EstimatedDelivery: {
-            /**
-             * Earliest
-             * Format: date-time
-             * @description RFC 3339 timestamp for earliest expected delivery
-             */
-            earliest: string;
-            /**
-             * Latest
-             * Format: date-time
-             * @description RFC 3339 timestamp for latest expected delivery
-             */
-            latest: string;
-        };
-        /**
-         * Extend
-         * @description JSONPath expression identifying a schema field added by this extension
-         */
-        Extend: string;
-        /** ExtensionDeclaration */
-        ExtensionDeclaration: {
-            /**
-             * Name
-             * @description Unique identifier for the extension.
-             */
-            name: string;
-            /**
-             * Extends
-             * @description JSONPath expressions identifying the schema fields added by this extension.
-             *     Format: $.<SchemaName>.<fieldName> (e.g., $.CheckoutSession.discounts).
-             */
-            extends?: components["schemas"]["Extend"][] | null;
-            /**
-             * Schema
-             * @description URL to the extension's JSON Schema definition.
-             */
-            schema?: string | null;
-            /**
-             * Spec
-             * @description URL to the extension's specification document.
-             */
-            spec?: string | null;
-        };
-        /**
-         * Extensions
-         * @description Extensions the agent understands (request). Simple identifiers like 'discount'.
-         */
-        Extensions: string[];
-        /**
-         * Extensions1
-         * @description Active extensions for this session (response). Objects with name, extends, schema, spec.
-         */
-        Extensions1: components["schemas"]["ExtensionDeclaration"][];
-        /** FileView */
-        FileView: {
-            /** Id */
-            id: string;
-            /** Filename */
-            filename: string;
-            /** Sha256 */
-            sha256: string;
-            /** Size */
-            size: number;
-        };
-        /** FlowPreference */
-        FlowPreference: {
-            /** @description Type of flow requested for this 3DS Authentication. "challenge" requests a challenge flow; "frictionless" requests a frictionless flow. */
-            type: components["schemas"]["Type7"];
-            /** @description Details about the requested challenge flow. */
-            challenge?: components["schemas"]["Challenge"] | null;
-            /** @description Details about the requested frictionless flow. */
-            frictionless?: components["schemas"]["Frictionless"] | null;
-        };
-        /** Frictionless */
-        Frictionless: {
-            /** @description Subtype of frictionless preference. */
-            type?: components["schemas"]["Type9"] | null;
-        };
-        /** Fulfillment */
-        Fulfillment: {
-            /**
-             * Id
-             * @description Fulfillment identifier
-             */
-            id: string;
-            /** @description Fulfillment method type */
-            type: components["schemas"]["Type6"];
-            /**
-             * Status
-             * @description Current fulfillment status. Implementations MUST accept unrecognized values gracefully. Defined values: 'pending', 'processing', 'shipped', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'failed', 'canceled'. Not all statuses apply to all types:
-             *     - shipping: pending, processing, shipped, in_transit, out_for_delivery, delivered, failed, canceled
-             *     - pickup: pending, processing, ready_for_pickup, delivered, failed, canceled
-             *     - digital: pending, processing, delivered, failed, canceled
-             */
-            status?: string | null;
-            /**
-             * Line Items
-             * @description Which line items and quantities are in this fulfillment
-             */
-            line_items?: components["schemas"]["LineItemReference"][] | null;
-            /**
-             * Carrier
-             * @description Carrier name (e.g., 'FedEx', 'UPS', 'USPS'). Applies to type: shipping.
-             */
-            carrier?: string | null;
-            /**
-             * Tracking Number
-             * @description Carrier tracking number. Applies to type: shipping.
-             */
-            tracking_number?: string | null;
-            /**
-             * Tracking Url
-             * @description URL to track this shipment. Applies to type: shipping.
-             */
-            tracking_url?: string | null;
-            destination?: components["schemas"]["Address"] | null;
-            estimated_delivery?: components["schemas"]["EstimatedDelivery"] | null;
-            /** @description Digital delivery details. Applies to type: digital. */
-            digital_delivery?: components["schemas"]["DigitalDelivery"] | null;
-            /**
-             * Description
-             * @description Human-readable description (e.g., 'Backordered - ships Feb 15')
-             */
-            description?: string | null;
-            /**
-             * Events
-             * @description Append-only event log tracking fulfillment progress
-             */
-            events?: components["schemas"]["FulfillmentEvent"][] | null;
-        };
-        /** FulfillmentDetails */
-        FulfillmentDetails: {
-            /**
-             * Name
-             * @description Full name for fulfillment contact
-             */
-            name?: string | null;
-            /**
-             * Phone Number
-             * @description Contact phone number
-             */
-            phone_number?: string | null;
-            /**
-             * Email
-             * @description Contact email address
-             */
-            email?: string | null;
-            /** @description Fulfillment address */
-            address?: components["schemas"]["Address"] | null;
-        };
-        /** FulfillmentEvent */
-        FulfillmentEvent: {
-            /**
-             * Id
-             * @description Event identifier
-             */
-            id: string;
-            /**
-             * Type
-             * @description Event type. Implementations MUST accept unrecognized values gracefully. Defined values: 'processing', 'shipped', 'in_transit', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'failed_attempt', 'returned_to_sender', 'canceled', 'undeliverable'. 'out_for_delivery' and 'ready_for_pickup' are ACP extensions for richer agent experiences.
-             */
-            type: string;
-            /**
-             * Occurred At
-             * Format: date-time
-             * @description RFC 3339 timestamp when this event occurred
-             */
-            occurred_at: string;
-            /**
-             * Description
-             * @description Human-readable description (e.g., 'Left at front door')
-             */
-            description?: string | null;
-            /**
-             * Location
-             * @description Location where this event occurred (e.g., 'Memphis, TN')
-             */
-            location?: string | null;
-        };
-        /** FulfillmentGroup */
-        FulfillmentGroup: {
-            /**
-             * Id
-             * @description Unique identifier for this fulfillment group
-             */
-            id: string;
-            /**
-             * Item Ids
-             * @description List of line item IDs in this fulfillment group
-             */
-            item_ids: string[];
-            /** @description Type of fulfillment for this group */
-            destination_type: components["schemas"]["DestinationType"];
-            fulfillment_details?: components["schemas"]["FulfillmentDetails"] | null;
-            /**
-             * Location Id
-             * @description Location identifier for pickup or local delivery
-             */
-            location_id?: string | null;
-            /**
-             * Instructions
-             * @description Special fulfillment instructions
-             */
-            instructions?: string | null;
-        };
-        /** FulfillmentOptionDigital */
-        FulfillmentOptionDigital: {
-            /**
-             * Type
-             * @description Fulfillment type discriminator
-             * @constant
-             */
-            type: "digital";
-            /**
-             * Id
-             * @description Unique identifier for this fulfillment option
-             */
-            id: string;
-            /**
-             * Title
-             * @description Display title for this digital delivery option
-             */
-            title: string;
-            /**
-             * Description
-             * @description Additional details about digital delivery method
-             */
-            description?: string | null;
-            /**
-             * Totals
-             * @description Cost breakdown for this fulfillment option
-             */
-            totals: components["schemas"]["Total"][];
-        };
-        /** FulfillmentOptionLocalDelivery */
-        FulfillmentOptionLocalDelivery: {
-            /**
-             * Type
-             * @description Fulfillment type discriminator
-             * @constant
-             */
-            type: "local_delivery";
-            /**
-             * Id
-             * @description Unique identifier for this fulfillment option
-             */
-            id: string;
-            /**
-             * Title
-             * @description Display title for this local delivery option
-             */
-            title: string;
-            /**
-             * Description
-             * @description Additional details about this delivery option
-             */
-            description?: string | null;
-            /** @description Expected delivery time window */
-            delivery_window?: components["schemas"]["DeliveryWindow"] | null;
-            /** @description Geographic service area for local delivery */
-            service_area?: components["schemas"]["ServiceArea"] | null;
-            /**
-             * Totals
-             * @description Cost breakdown for this fulfillment option
-             */
-            totals: components["schemas"]["Total"][];
-        };
-        /** FulfillmentOptionPickup */
-        FulfillmentOptionPickup: {
-            /**
-             * Type
-             * @description Fulfillment type discriminator
-             * @constant
-             */
-            type: "pickup";
-            /**
-             * Id
-             * @description Unique identifier for this fulfillment option
-             */
-            id: string;
-            /**
-             * Title
-             * @description Display title for this pickup option
-             */
-            title: string;
-            /**
-             * Description
-             * @description Additional details about this pickup option
-             */
-            description?: string | null;
-            /** @description Pickup location details */
-            location: components["schemas"]["Location"];
-            /** @description Type of pickup method */
-            pickup_type?: components["schemas"]["PickupType"] | null;
-            /**
-             * Ready By
-             * @description RFC 3339 timestamp when order will be ready for pickup
-             */
-            ready_by?: string | null;
-            /**
-             * Pickup By
-             * @description RFC 3339 timestamp by which order must be picked up
-             */
-            pickup_by?: string | null;
-            /**
-             * Totals
-             * @description Cost breakdown for this fulfillment option
-             */
-            totals: components["schemas"]["Total"][];
-        };
-        /** FulfillmentOptionShipping */
-        FulfillmentOptionShipping: {
-            /**
-             * Type
-             * @description Fulfillment type discriminator
-             * @constant
-             */
-            type: "shipping";
-            /**
-             * Id
-             * @description Unique identifier for this fulfillment option
-             */
-            id: string;
-            /**
-             * Title
-             * @description Display title for this shipping option (e.g., 'Standard Shipping', 'Express')
-             */
-            title: string;
-            /**
-             * Description
-             * @description Additional details about this shipping option
-             */
-            description?: string | null;
-            /**
-             * Carrier
-             * @description Shipping carrier name (e.g., 'USPS', 'FedEx')
-             */
-            carrier?: string | null;
-            /**
-             * Earliest Delivery Time
-             * @description RFC 3339 timestamp for earliest expected delivery
-             */
-            earliest_delivery_time?: string | null;
-            /**
-             * Latest Delivery Time
-             * @description RFC 3339 timestamp for latest expected delivery
-             */
-            latest_delivery_time?: string | null;
-            /**
-             * Totals
-             * @description Cost breakdown for this fulfillment option
-             */
-            totals: components["schemas"]["Total"][];
+        /** FixReply */
+        FixReply: {
+            /** Passed */
+            passed: boolean;
+            /** Outcome */
+            outcome: string;
+            /** Status */
+            status: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2138,969 +600,172 @@ export interface components {
              */
             status: "ok";
         };
-        /** HelpReply */
-        HelpReply: {
+        /** ListingView */
+        ListingView: {
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Highlights */
+            highlights: string[];
+            /** Price */
+            price: number;
+            /** Price Label */
+            price_label: string;
+            /** Currency */
+            currency: string;
+            /** Category */
+            category: string;
+            /** Policy */
+            policy: string;
+            /** Hash */
+            hash: string;
+        };
+        /** Opened */
+        Opened: {
+            /** Case Id */
+            case_id: string;
+        };
+        /** OrderRow */
+        OrderRow: {
             /** Id */
             id: string;
-            /** Outcome */
-            outcome: string;
-            /** Reasons */
-            reasons: string[];
-            /** Amount */
-            amount: number;
-        };
-        /** HelpRequest */
-        HelpRequest: {
-            /** Message */
-            message: string;
-        };
-        /** HoldView */
-        HoldView: {
-            /** Tier */
-            tier: string;
-            /** Reasons */
-            reasons: string[];
-            /** Policy Release At */
-            policy_release_at: string | null;
-            /** Due At */
-            due_at: string | null;
-        };
-        /** Instrument */
-        Instrument: {
-            /**
-             * Type
-             * @description Instrument type (e.g., card, wallet_token)
-             */
-            type: string;
-            /** @description Payment credential */
-            credential: components["schemas"]["Credential"];
-        };
-        /** Instrument1 */
-        Instrument1: {
-            /**
-             * Type
-             * @description Instrument type (e.g., card, wallet_token)
-             */
-            type: string;
-            /** @description Payment credential */
-            credential: components["schemas"]["Credential"];
-        };
-        /** InterventionCapabilities */
-        InterventionCapabilities: {
-            /**
-             * Supported
-             * @description Intervention types supported.
-             *     - Agent request: Interventions the agent can handle
-             *     - Seller response: Intersection of supported interventions
-             */
-            supported?: components["schemas"]["SupportedEnum"][] | null;
-            /**
-             * Required
-             * @description Intervention methods required for this session (seller only).
-             */
-            required?: components["schemas"]["RequiredEnum"][] | null;
-            /** @description When required interventions are enforced (seller only). */
-            enforcement?: components["schemas"]["Enforcement"] | null;
-            /** @description How the Agent presents interventions (agent only). */
-            display_context?: components["schemas"]["DisplayContext"] | null;
-            /** @description How the Agent handles redirects (agent only). */
-            redirect_context?: components["schemas"]["RedirectContext"] | null;
-            /**
-             * Max Redirects
-             * @description Maximum number of redirects the Agent can handle (agent only).
-             */
-            max_redirects?: number | null;
-            /**
-             * Max Interaction Depth
-             * @description Maximum depth of nested interactions the Agent can handle (agent only).
-             */
-            max_interaction_depth?: number | null;
-        };
-        /** Item */
-        Item: {
-            /**
-             * Id
-             * @description Unique identifier for the item
-             */
-            id: string;
-            /**
-             * Name
-             * @description Display name of the item
-             */
-            name?: string | null;
-            /**
-             * Unit Amount
-             * @description Price per unit in minor currency units (e.g. 100 cents for $1.00 or 100 for ¥100)
-             */
-            unit_amount?: number | null;
-        };
-        /** LineItem */
-        LineItem: {
-            /**
-             * Id
-             * @description Unique identifier for the line item
-             */
-            id: string;
-            item: components["schemas"]["Item"];
-            /**
-             * Quantity
-             * @description Number of units for this line item
-             */
-            quantity: number;
-            /**
-             * Name
-             * @description Display name of the line item
-             */
-            name?: string | null;
-            /**
-             * Description
-             * @description Detailed description of the line item
-             */
-            description?: string | null;
-            /**
-             * Images
-             * @description Array of image URLs for this line item
-             */
-            images?: string[] | null;
-            /**
-             * Unit Amount
-             * @description The unit price of the line item in the smallest currency unit (e.g., cents for USD)
-             */
-            unit_amount?: number | null;
-            /**
-             * Disclosures
-             * @description Legal disclosures or disclaimers for this item
-             */
-            disclosures?: components["schemas"]["Disclosure"][] | null;
-            /**
-             * Custom Attributes
-             * @description Custom attributes specific to this line item
-             */
-            custom_attributes?: components["schemas"]["CustomAttribute"][] | null;
-            marketplace_seller_details?: components["schemas"]["MarketplaceSellerDetails"] | null;
-            /**
-             * Product Id
-             * @description Merchant's product identifier
-             */
-            product_id?: string | null;
-            /**
-             * Sku
-             * @description Stock keeping unit identifier
-             */
-            sku?: string | null;
-            /**
-             * Variant Id
-             * @description Product variant identifier
-             */
-            variant_id?: string | null;
-            /**
-             * Category
-             * @description Product category
-             */
-            category?: string | null;
-            /**
-             * Tags
-             * @description Product tags or labels
-             */
-            tags?: string[] | null;
-            weight?: components["schemas"]["WeightInfo"] | null;
-            dimensions?: components["schemas"]["DimensionsInfo"] | null;
-            /** @description Current availability status of the item */
-            availability_status?: components["schemas"]["AvailabilityStatus"] | null;
-            /**
-             * Available Quantity
-             * @description Quantity currently available for purchase
-             */
-            available_quantity?: number | null;
-            /**
-             * Max Quantity Per Order
-             * @description Maximum quantity allowed per order
-             */
-            max_quantity_per_order?: number | null;
-            /**
-             * Fulfillable On
-             * @description RFC 3339 timestamp when item becomes available for fulfillment
-             */
-            fulfillable_on?: string | null;
-            /**
-             * Variant Options
-             * @description Selected product variant options (e.g., size, color)
-             */
-            variant_options?: components["schemas"]["VariantOption"][] | null;
-            /**
-             * Discount Details
-             * @description Line-item level discount details
-             */
-            discount_details?: components["schemas"]["DiscountDetail"][] | null;
-            /**
-             * Tax Exempt
-             * @description Whether this line item is tax exempt
-             */
-            tax_exempt?: boolean | null;
-            /**
-             * Tax Exemption Reason
-             * @description Reason for tax exemption if applicable
-             */
-            tax_exemption_reason?: string | null;
-            /**
-             * Parent Id
-             * @description Reference to parent line item for bundled products
-             */
-            parent_id?: string | null;
-            /**
-             * Totals
-             * @description Line-item level totals breakdown including base_amount, discount, subtotal, tax, and total
-             */
-            totals: components["schemas"]["Total"][];
-        };
-        /** LineItemReference */
-        LineItemReference: {
-            /**
-             * Id
-             * @description Line item ID reference
-             */
-            id: string;
-            /**
-             * Quantity
-             * @description Quantity in this fulfillment or adjustment
-             */
-            quantity: number;
-        };
-        /** LineView */
-        LineView: {
             /** Product */
             product: string;
-            /** Title */
-            title: string;
-            /** Unit Amount */
-            unit_amount: number;
-            /** Quantity */
-            quantity: number;
-        };
-        /** Link */
-        Link: {
-            /** @description Type of link */
-            type: components["schemas"]["Type5"];
-            /**
-             * Title
-             * @description Display text for the link
-             */
-            title?: string | null;
-            /**
-             * Url
-             * Format: uri
-             * @description URL destination
-             */
-            url: string;
-        };
-        /** LinkView */
-        LinkView: {
-            /** Seq */
-            seq: number;
-            /** Prev Hash */
-            prev_hash: string;
-            /** Payload Hash */
-            payload_hash: string;
-            /** Entry Hash */
-            entry_hash: string;
-            /** Key Id */
-            key_id: string;
-            /** Signature */
-            signature: string;
-        };
-        /** Location */
-        Location: {
-            /**
-             * Name
-             * @description Location name
-             */
-            name: string;
-            address: components["schemas"]["Address"];
-            /**
-             * Phone
-             * @description Location phone number
-             */
-            phone?: string | null;
-            /**
-             * Instructions
-             * @description Special pickup instructions
-             */
-            instructions?: string | null;
-        };
-        /** LoyaltyInfo */
-        LoyaltyInfo: {
-            /**
-             * Tier
-             * @description Loyalty program tier level
-             */
-            tier?: string | null;
-            /**
-             * Points Balance
-             * @description Current loyalty points balance
-             */
-            points_balance?: number | null;
-            /**
-             * Member Since
-             * @description RFC 3339 timestamp when the customer joined the loyalty program
-             */
-            member_since?: string | null;
-        };
-        /** MarketingConsent */
-        MarketingConsent: {
-            /**
-             * Channel
-             * @description Channel matching the consent option channel.
-             * @example email
-             * @example sms
-             * @example whatsapp
-             */
-            channel: string;
-            /**
-             * Opted In
-             * @description Whether the buyer consented to receive marketing via this channel.
-             */
-            opted_in: boolean;
-        };
-        /** MarketingConsentOption */
-        MarketingConsentOption: {
-            /**
-             * Channel
-             * @description Channel for marketing consent.
-             * @example email
-             * @example sms
-             * @example whatsapp
-             */
-            channel: string;
-            /**
-             * Display Text
-             * @description What the buyer is consenting to receive, e.g., 'promotional emails, product launches, and exclusive offers'. Agents MAY use this to compose their own consent prompt.
-             */
-            display_text: string;
-            /**
-             * Privacy Policy Url
-             * Format: uri
-             * @description URL to the seller's privacy policy governing use of the buyer's contact information for marketing.
-             */
-            privacy_policy_url: string;
-            /**
-             * Is Subscribed
-             * @description Whether the buyer is currently subscribed to marketing via this channel. When true, agents SHOULD render the consent checkbox as pre-checked. Defaults to false if omitted.
-             */
-            is_subscribed?: boolean | null;
-        };
-        /** MarketplaceSellerDetails */
-        MarketplaceSellerDetails: {
-            /**
-             * Name
-             * @description Name of the marketplace seller or vendor
-             */
-            name: string;
-        };
-        /** MessageError */
-        MessageError: {
-            /**
-             * Type
-             * @description Message type discriminator
-             * @constant
-             */
-            type: "error";
-            /** @description Error code indicating the type of error */
-            code: components["schemas"]["Code1"];
-            /** @description Severity level of this error */
-            severity?: components["schemas"]["Severity"] | null;
-            /** @description Who resolves this message. 'recoverable': agent can fix via API. 'requires_buyer_input': buyer must provide info. 'requires_buyer_review': buyer must authorize. */
-            resolution?: components["schemas"]["Resolution"] | null;
-            /**
-             * Param
-             * @description RFC 9535 JSONPath
-             */
-            param?: string | null;
-            /** @description Format of the error message content. When set to 'markdown', content MUST conform to CommonMark (https://spec.commonmark.org/0.31.2/). Raw HTML elements MUST NOT be included. When set to 'plain', content is plain text with no formatting. */
-            content_type: components["schemas"]["ContentType"];
-            /**
-             * Content
-             * @description Error message text. When content_type is 'markdown', this MUST be valid CommonMark with no raw HTML. Agents MUST render using a CommonMark-compliant parser with raw HTML output disabled or sanitized.
-             */
-            content: string;
-        };
-        /** MessageInfo */
-        MessageInfo: {
-            /**
-             * Type
-             * @description Message type discriminator
-             * @constant
-             */
-            type: "info";
-            /** @description Severity level of this informational message */
-            severity?: components["schemas"]["Severity"] | null;
-            /** @description Who resolves this message. 'recoverable': agent can fix via API. 'requires_buyer_input': buyer must provide info. 'requires_buyer_review': buyer must authorize. */
-            resolution?: components["schemas"]["Resolution"] | null;
-            /**
-             * Param
-             * @description RFC 9535 JSONPath
-             */
-            param?: string | null;
-            /** @description Format of the message content. When set to 'markdown', content MUST conform to CommonMark (https://spec.commonmark.org/0.31.2/). Raw HTML elements MUST NOT be included. When set to 'plain', content is plain text with no formatting. */
-            content_type: components["schemas"]["ContentType"];
-            /**
-             * Content
-             * @description Informational message text. When content_type is 'markdown', this MUST be valid CommonMark with no raw HTML. Agents MUST render using a CommonMark-compliant parser with raw HTML output disabled or sanitized.
-             */
-            content: string;
-        };
-        /** MessageWarning */
-        MessageWarning: {
-            /**
-             * Type
-             * @description Message type discriminator
-             * @constant
-             */
-            type: "warning";
-            /** @description Warning code indicating the type of warning */
-            code: components["schemas"]["Code"];
-            /** @description Severity level of this warning */
-            severity?: components["schemas"]["Severity"] | null;
-            /** @description Who resolves this message. 'recoverable': agent can fix via API. 'requires_buyer_input': buyer must provide info. 'requires_buyer_review': buyer must authorize. */
-            resolution?: components["schemas"]["Resolution"] | null;
-            /**
-             * Param
-             * @description RFC 9535 JSONPath
-             */
-            param?: string | null;
-            /** @description Format of the warning message content. When set to 'markdown', content MUST conform to CommonMark (https://spec.commonmark.org/0.31.2/). Raw HTML elements MUST NOT be included. When set to 'plain', content is plain text with no formatting. */
-            content_type: components["schemas"]["ContentType"];
-            /**
-             * Content
-             * @description Warning message text. When content_type is 'markdown', this MUST be valid CommonMark with no raw HTML. Agents MUST render using a CommonMark-compliant parser with raw HTML output disabled or sanitized.
-             */
-            content: string;
-        };
-        /**
-         * Method
-         * @enum {string}
-         */
-        Method: "each" | "across";
-        /** NewCheckout */
-        NewCheckout: {
-            /** Product Ids */
-            product_ids: string[];
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-        };
-        /** NewCheckoutReply */
-        NewCheckoutReply: {
-            /** Session Id */
-            session_id: string;
-            /** Amount */
-            amount: number;
-            /** Currency */
-            currency: string;
-        };
-        /** Order */
-        Order: {
-            /**
-             * Type
-             * @description Discriminator field for webhook payloads. Always 'order' when present.
-             */
-            type?: "order" | null;
-            /**
-             * Id
-             * @description Unique identifier for the order
-             */
-            id: string;
-            /**
-             * Checkout Session Id
-             * @description ID of the checkout session that created this order
-             */
-            checkout_session_id: string;
-            /**
-             * Order Number
-             * @description Human-readable order number for customer reference
-             */
-            order_number?: string | null;
-            /**
-             * Permalink Url
-             * Format: uri
-             * @description Permanent URL where the customer can view order details
-             */
-            permalink_url: string;
-            /**
-             * Status
-             * @description Order-level status. Implementations MUST accept unrecognized values gracefully. Defined values: 'created', 'confirmed', 'manual_review', 'processing', 'shipped', 'completed', 'canceled'. 'completed' means all items have been delivered/received regardless of fulfillment method. Distinct from LineItem.status 'fulfilled', which indicates the seller has dispatched the item.
-             */
-            status?: string | null;
-            estimated_delivery?: components["schemas"]["EstimatedDelivery"] | null;
-            confirmation?: components["schemas"]["OrderConfirmation"] | null;
-            support?: components["schemas"]["SupportInfo"] | null;
-            /**
-             * Line Items
-             * @description What was ordered, with per-item fulfillment tracking
-             */
-            line_items?: components["schemas"]["OrderLineItem"][] | null;
-            /**
-             * Fulfillments
-             * @description How items are being delivered (shipping, pickup, digital)
-             */
-            fulfillments?: components["schemas"]["Fulfillment"][] | null;
-            /**
-             * Adjustments
-             * @description Post-order changes: refunds, credits, returns, disputes
-             */
-            adjustments?: components["schemas"]["Adjustment"][] | null;
-            /**
-             * Totals
-             * @description Order-level totals using the same Total schema as checkout. The 'total' entry is always the original charged amount. 'amount_refunded' tracks cumulative refunds.
-             */
-            totals?: components["schemas"]["Total"][] | null;
-        };
-        /** OrderConfirmation */
-        OrderConfirmation: {
-            /**
-             * Confirmation Number
-             * @description Order confirmation number
-             */
-            confirmation_number?: string | null;
-            /**
-             * Confirmation Email Sent
-             * @description Whether a confirmation email has been sent
-             */
-            confirmation_email_sent?: boolean | null;
-            /**
-             * Receipt Url
-             * @description URL to the order receipt
-             */
-            receipt_url?: string | null;
-            /**
-             * Invoice Number
-             * @description Invoice number if generated
-             */
-            invoice_number?: string | null;
-        };
-        /** OrderLineItem */
-        OrderLineItem: {
-            /**
-             * Id
-             * @description Line item identifier, used for references in fulfillments and adjustments
-             */
-            id: string;
-            /**
-             * Title
-             * @description Product name
-             */
-            title: string;
-            /**
-             * Product Id
-             * @description Catalog product ID
-             */
-            product_id?: string | null;
-            /**
-             * Description
-             * @description Product description
-             */
-            description?: string | null;
-            /**
-             * Image Url
-             * @description Product image URL
-             */
-            image_url?: string | null;
-            /**
-             * Url
-             * @description Product page URL
-             */
-            url?: string | null;
-            quantity: components["schemas"]["OrderLineItemQuantity"];
-            /**
-             * Unit Price
-             * @description Price per unit in minor currency units (cents)
-             */
-            unit_price?: number | null;
-            /**
-             * Subtotal
-             * @description Line total in minor currency units (quantity.ordered * unit_price)
-             */
-            subtotal?: number | null;
-            /**
-             * Totals
-             * @description Optional line-item level totals breakdown using the same Total schema as checkout. Merchants who can provide richer breakdowns MAY use this alongside or instead of unit_price/subtotal.
-             */
-            totals?: components["schemas"]["Total"][] | null;
-            /**
-             * Status
-             * @description Derived from quantity fields. Implementations MUST accept unrecognized values gracefully. Defined values: 'processing', 'partial', 'fulfilled', 'removed'. Rules: 'removed' if current==0, 'fulfilled' if fulfilled==current, 'partial' if 0<fulfilled<current, 'processing' otherwise.
-             */
-            status?: string | null;
-        };
-        /** OrderLineItemQuantity */
-        OrderLineItemQuantity: {
-            /**
-             * Ordered
-             * @description Quantity originally ordered by the customer
-             */
-            ordered: number;
-            /**
-             * Current
-             * @description Current active quantity on the order. May be less than ordered due to cancellations or returns. A value of 0 means the line item has been fully removed.
-             */
-            current: number;
-            /**
-             * Fulfilled
-             * @description Quantity that has been fulfilled (shipped, picked up, or digitally delivered). Applies to all fulfillment types, not just shipping.
-             * @default 0
-             */
-            fulfilled: number | null;
-        };
-        /** OrderSummary */
-        OrderSummary: {
-            /** Id */
-            id: string;
-            /** Creator */
-            creator: string;
-            /** Channel */
-            channel: string;
-            /** Agent */
-            agent: string | null;
-            /** Title */
-            title: string;
-            /** Amount */
-            amount: number;
-            /** Refunded */
-            refunded: number;
-            /** Currency */
-            currency: string;
-            /** Status */
-            status: string;
-            /** Consent */
-            consent: string;
-            /** Delivered */
-            delivered: boolean;
-            /** Opened */
-            opened: boolean;
-            /** Tier */
-            tier: string | null;
-            /** Reasons */
-            reasons: string[];
-            /** Policy Release At */
-            policy_release_at: string | null;
+            /** Amount Label */
+            amount_label: string;
             /** Paid At */
             paid_at: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
+            /** Payout */
+            payout: string;
+            /** Hold Until */
+            hold_until: string | null;
+            /** Case */
+            case: string | null;
+            /** Refunded Label */
+            refunded_label: string;
         };
         /** OrderView */
         OrderView: {
             /** Id */
             id: string;
-            /** Creator */
-            creator: string;
-            /** Channel */
-            channel: string;
-            /** Agent */
-            agent: string | null;
-            /** Title */
-            title: string;
+            /** Product */
+            product: string;
+            /** Product Slug */
+            product_slug: string;
+            creator: components["schemas"]["CreatorCard"];
             /** Amount */
             amount: number;
-            /** Refunded */
-            refunded: number;
-            /** Currency */
-            currency: string;
+            /** Amount Label */
+            amount_label: string;
             /** Status */
             status: string;
-            /** Consent */
-            consent: string;
-            /** Delivered */
-            delivered: boolean;
-            /** Opened */
-            opened: boolean;
-            /** Tier */
-            tier: string | null;
-            /** Reasons */
-            reasons: string[];
-            /** Policy Release At */
-            policy_release_at: string | null;
+            /** Method */
+            method: string | null;
             /** Paid At */
             paid_at: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Buyer */
-            buyer: string;
-            /** Lines */
-            lines: components["schemas"]["LineView"][];
-            /** Cart Hash */
-            cart_hash: string;
-            /** Consents */
-            consents: components["schemas"]["ConsentView"][];
-            hold: components["schemas"]["HoldView"] | null;
-            transfer: components["schemas"]["TransferView"] | null;
-            /** Refunds */
-            refunds: components["schemas"]["RefundView"][];
-            /** Requests */
-            requests: components["schemas"]["AgentRequestView"][];
-            /** Files */
-            files: components["schemas"]["FileView"][];
-            /** Access Count */
-            access_count: number;
-            /** Disputes */
-            disputes: components["schemas"]["DisputeSummary"][];
-            /** Trace Id */
-            trace_id: string | null;
+            /** Refunded */
+            refunded: number;
+            /** Refunded Label */
+            refunded_label: string;
+            /** Simulated */
+            simulated: boolean;
+            /** Razorpay Order */
+            razorpay_order: string;
+            /** Razorpay Payment */
+            razorpay_payment: string | null;
+            listing: components["schemas"]["ListingView"];
+            delivery: components["schemas"]["DeliveryView"] | null;
+            /** Open Case */
+            open_case: string | null;
+            /** Cases */
+            cases: components["schemas"]["CaseSummary"][];
+            /** Offers Fixes */
+            offers_fixes: boolean;
         };
-        /**
-         * Outcome
-         * @enum {string}
-         */
-        Outcome: "abandoned" | "attempt_acknowledged" | "authenticated" | "canceled" | "denied" | "informational" | "internal_error" | "not_supported" | "processing_error" | "rejected";
-        /** OutcomeDetails */
-        OutcomeDetails: {
-            /**
-             * Three Ds Cryptogram
-             * @description The 3DS cryptogram (authentication value / AAV/CAVV/AEVV). This value is 20 bytes, base64-encoded into a 28-character string.
-             * @example AbCdEfGhIjKlMnOpQrStUvWxY0=
-             */
-            three_ds_cryptogram: string;
-            /**
-             * @description Electronic Commerce Indicator (ECI) returned by the 3D Secure provider. Indicates the degree/type of authentication performed.
-             * @example 05
-             */
-            electronic_commerce_indicator: components["schemas"]["ElectronicCommerceIndicator"];
-            /**
-             * Transaction Id
-             * @description Transaction identifier returned by the 3DS system: - For 3DS1: the XID - For 3DS2: the Directory Server Transaction ID (dsTransID)
-             * @example dsTransId_abc123
-             */
-            transaction_id: string;
-            /**
-             * Version
-             * @description The 3D Secure version used for this authentication (for example "1.0.2" or "2.2.0").
-             * @example 2.2.0
-             */
-            version: string;
+        /** PayoutView */
+        PayoutView: {
+            /** Mode */
+            mode: string;
+            /** Transfer Id */
+            transfer_id: string | null;
+            /** Amount */
+            amount: number;
+            /** Amount Label */
+            amount_label: string;
+            /** Reversed */
+            reversed: number;
+            /** Reversed Label */
+            reversed_label: string;
+            /** On Hold */
+            on_hold: boolean;
+            /** Hold Until */
+            hold_until: string | null;
+            /** Released At */
+            released_at: string | null;
+            /** Reason */
+            reason: string;
         };
-        /** PasskeyReply */
-        PasskeyReply: {
-            /** Nonce */
-            nonce: string;
-            /** Credential */
-            credential: {
+        /** PreflightView */
+        PreflightView: {
+            /** Slug */
+            slug: string;
+            /** Version */
+            version: number;
+            /** Outcome */
+            outcome: string;
+            /** Reasons */
+            reasons: string[];
+            /** Claims */
+            claims: {
+                [key: string]: unknown;
+            }[];
+            /** Results */
+            results: {
+                [key: string]: unknown;
+            }[];
+            /** Totals */
+            totals: {
                 [key: string]: unknown;
             };
+            /** Problems */
+            problems: string[];
+            /** Read By */
+            read_by: string;
         };
-        /** PasskeyStep */
-        PasskeyStep: {
-            /** Step */
-            step: string;
-            /** Nonce */
-            nonce: string;
-            /** Options */
-            options: {
-                [key: string]: unknown;
-            };
-        };
-        /** PayReply */
-        PayReply: {
-            /** Order Id */
-            order_id: string;
-            /** Demo Inbox Url */
-            demo_inbox_url: string | null;
-        };
-        /** PayRequest */
-        PayRequest: {
-            /** Payment Method */
-            payment_method: string;
-        };
-        /** Payment */
-        Payment: {
-            /**
-             * Handlers
-             * @description Available payment handlers
-             */
-            handlers: components["schemas"]["PaymentHandler"][];
-        };
-        /**
-         * PaymentData
-         * @description Payment instrument data collected from the buyer (e.g., card details, wallet tokens)
-         * @example {
-         *       "token": "vt_01J8Z3WXYZ9ABC123",
-         *       "type": "vault_token"
-         *     }
-         */
-        PaymentData: components["schemas"]["PaymentData1"] | components["schemas"]["PaymentData2"];
-        /** PaymentData1 */
-        PaymentData1: {
-            /**
-             * Handler Id
-             * @description ID of the payment handler to use
-             */
-            handler_id: string;
-            /** @description Payment instrument details */
-            instrument: components["schemas"]["Instrument"];
-            billing_address?: components["schemas"]["Address"] | null;
-            /**
-             * Purchase Order Number
-             * @description Purchase order number
-             */
-            purchase_order_number?: string | null;
-            /** @description Payment terms for B2B transactions */
-            payment_terms?: components["schemas"]["PaymentTerms"] | null;
-            /**
-             * Due Date
-             * @description RFC 3339 timestamp when payment is due
-             */
-            due_date?: string | null;
-            /**
-             * Approval Required
-             * @description Whether this payment requires approval
-             */
-            approval_required?: boolean | null;
-        };
-        /** PaymentData2 */
-        PaymentData2: {
-            /**
-             * Handler Id
-             * @description ID of the payment handler to use
-             */
-            handler_id?: string | null;
-            /** @description Payment instrument details */
-            instrument?: components["schemas"]["Instrument1"] | null;
-            billing_address?: components["schemas"]["Address"] | null;
-            /**
-             * Purchase Order Number
-             * @description Purchase order number
-             */
-            purchase_order_number: string;
-            /** @description Payment terms for B2B transactions */
-            payment_terms?: components["schemas"]["PaymentTerms"] | null;
-            /**
-             * Due Date
-             * @description RFC 3339 timestamp when payment is due
-             */
-            due_date?: string | null;
-            /**
-             * Approval Required
-             * @description Whether this payment requires approval
-             */
-            approval_required?: boolean | null;
-        };
-        /** PaymentHandler */
-        PaymentHandler: {
-            /**
-             * Id
-             * @description Seller-defined handler identifier
-             */
-            id: string;
-            /**
-             * Name
-             * @description Handler name in reverse-DNS format (e.g., dev.acp.tokenized.card)
-             */
-            name: string;
-            /**
-             * Display Name
-             * @description Human-readable name for UI (e.g., Credit Card). Use when showing payment options to the buyer.
-             */
-            display_name?: string | null;
-            /**
-             * Version
-             * @description Handler version in YYYY-MM-DD format
-             */
-            version: string;
-            /**
-             * Spec
-             * Format: uri
-             * @description URL to handler specification
-             */
-            spec: string;
-            /**
-             * Requires Delegate Payment
-             * @description Whether this handler requires using delegate_payment API
-             */
-            requires_delegate_payment: boolean;
-            /**
-             * Requires Pci Compliance
-             * @description Whether this handler routes PCI DSS sensitive data
-             */
-            requires_pci_compliance: boolean;
-            /**
-             * Psp
-             * @description Payment Service Provider identifier
-             */
-            psp: string;
-            /**
-             * Config Schema
-             * Format: uri
-             * @description URL to JSON Schema for handler configuration
-             */
-            config_schema: string;
-            /**
-             * Instrument Schemas
-             * @description URLs to JSON Schemas for payment instruments
-             */
-            instrument_schemas: string[];
-            /**
-             * Config
-             * @description Handler-specific configuration
-             */
-            config: {
-                [key: string]: unknown;
-            };
-        };
-        /**
-         * PaymentTerms
-         * @enum {string}
-         */
-        PaymentTerms: "immediate" | "net_15" | "net_30" | "net_60" | "net_90";
-        /**
-         * PickupType
-         * @enum {string}
-         */
-        PickupType: "in_store" | "curbside" | "locker";
-        /** ProductView */
-        ProductView: {
-            /** Id */
-            id: string;
+        /** ProductCard */
+        ProductCard: {
+            /** Slug */
+            slug: string;
             /** Title */
             title: string;
-            /** Description */
-            description: string;
-            /** Unit Amount */
-            unit_amount: number;
-            /** Currency */
-            currency: string;
+            /** Category */
+            category: string;
+            /** Price */
+            price: number;
+            /** Price Label */
+            price_label: string;
+            /** Highlights */
+            highlights: string[];
+            /** Cover */
+            cover: string;
+            /** Version */
+            version: number;
         };
-        /** ProtocolVersion */
-        ProtocolVersion: {
-            /**
-             * Version
-             * @description ACP protocol version in YYYY-MM-DD format.
-             * @example 2026-01-27
-             */
-            version: string;
-        };
-        /** PublicConfig */
-        PublicConfig: {
-            /** Payments Simulated */
-            payments_simulated: boolean;
-            /** Demo Mode */
-            demo_mode: boolean;
-            /** Seconds Per Policy Day */
-            seconds_per_policy_day: number;
-            /** Model Configured */
-            model_configured: boolean;
-        };
-        /** Puzzle */
-        Puzzle: {
-            /** Challenge */
-            challenge: string;
-            /** Bits */
-            bits: number;
+        /** ProductView */
+        ProductView: {
+            creator: components["schemas"]["CreatorCard"];
+            /** Slug */
+            slug: string;
+            /** Version */
+            version: number;
+            listing: components["schemas"]["ListingView"];
+            /** Filename */
+            filename: string;
+            /** File Size */
+            file_size: number;
+            /** Simulated Payments */
+            simulated_payments: boolean;
         };
         /** Readiness */
         Readiness: {
@@ -3113,365 +778,118 @@ export interface components {
             jobs_waiting?: number | null;
             /** Jobs Failed */
             jobs_failed?: number | null;
+            /** Payments */
+            payments?: ("razorpay_test_mode" | "razorpay_simulator") | null;
+            /** Model */
+            model?: string | null;
         };
-        /**
-         * RedirectContext
-         * @enum {string}
-         */
-        RedirectContext: "in_app" | "external_browser" | "none";
         /** RefundView */
         RefundView: {
+            /** Razorpay Refund */
+            razorpay_refund: string;
             /** Amount */
             amount: number;
-            /** Reason */
-            reason: string;
-            /**
-             * At
-             * Format: date-time
-             */
-            at: string;
-        };
-        /** RejectedDiscount */
-        RejectedDiscount: {
-            /**
-             * Code
-             * @description The discount code that was rejected.
-             */
-            code: string;
-            /** @description Error code indicating why the discount was rejected. */
-            reason: components["schemas"]["DiscountErrorCode"];
-            /**
-             * Message
-             * @description Human-readable explanation of why the code was rejected.
-             */
-            message?: string | null;
-        };
-        /**
-         * RequiredEnum
-         * @enum {string}
-         */
-        RequiredEnum: "3ds" | "biometric";
-        /**
-         * Resolution
-         * @enum {string}
-         */
-        Resolution: "recoverable" | "requires_buyer_input" | "requires_buyer_review";
-        /** RiskSignals */
-        RiskSignals: {
-            /**
-             * Ip Address
-             * @description IP address of the buyer
-             */
-            ip_address?: string | null;
-            /**
-             * User Agent
-             * @description User agent string of the buyer's browser
-             */
-            user_agent?: string | null;
-            /**
-             * Accept Language
-             * @description Accept-Language header from the buyer's browser
-             */
-            accept_language?: string | null;
-            /**
-             * Session Id
-             * @description Session identifier for the buyer
-             */
-            session_id?: string | null;
-            /**
-             * Device Fingerprint
-             * @description Device fingerprint for fraud detection
-             */
-            device_fingerprint?: string | null;
-        };
-        /** RunRequest */
-        RunRequest: {
-            /**
-             * Scenario
-             * @enum {string}
-             */
-            scenario: "purchase" | "dispute";
-            /**
-             * Request
-             * @default Find me a planner to get through exam season
-             */
-            request: string;
-            /** Challenge */
-            challenge: string;
-            /** Answer */
-            answer: string;
-        };
-        /** SelectedFulfillmentOption */
-        SelectedFulfillmentOption: {
-            /** @description Type of fulfillment option selected */
-            type: components["schemas"]["Type4"];
-            /**
-             * Option Id
-             * @description ID of the selected fulfillment option
-             */
-            option_id: string;
-            /**
-             * Item Ids
-             * @description List of line item IDs associated with this fulfillment option
-             */
-            item_ids: string[];
-        };
-        /** ServiceArea */
-        ServiceArea: {
-            /**
-             * Radius Miles
-             * @description Delivery radius in miles
-             */
-            radius_miles?: number | null;
-            /**
-             * Center Postal Code
-             * @description Center point postal code for delivery radius
-             */
-            center_postal_code?: string | null;
-        };
-        /**
-         * Severity
-         * @enum {string}
-         */
-        Severity: "info" | "low" | "medium" | "high" | "critical";
-        /**
-         * SkeletonView
-         * @description Everything needed to check a chain, with no buyer data in it.
-         */
-        SkeletonView: {
-            /** Chain */
-            chain: string;
-            /** Links */
-            links: components["schemas"]["LinkView"][];
-            /** Checkpoints */
-            checkpoints: components["schemas"]["CheckpointView"][];
-        };
-        /**
-         * Source
-         * @enum {string}
-         */
-        Source: "coupon" | "automatic" | "loyalty";
-        /** SpanView */
-        SpanView: {
-            /** Id */
-            id: string;
-            /** Parent */
-            parent: string | null;
-            /** Name */
-            name: string;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            /** Duration Ms */
-            duration_ms: number;
+            /** Amount Label */
+            amount_label: string;
+            /** From Creator */
+            from_creator: number;
+            /** From Creator Label */
+            from_creator_label: string;
+            /** From Platform */
+            from_platform: number;
+            /** From Platform Label */
+            from_platform_label: string;
+            /** Reversal Id */
+            reversal_id: string | null;
             /** Status */
             status: string;
-            /** Attributes */
-            attributes: {
-                [key: string]: unknown;
-            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
-        /**
-         * Status
-         * @enum {string}
-         */
-        Status: "incomplete" | "not_ready_for_payment" | "requires_escalation" | "authentication_required" | "ready_for_payment" | "pending_approval" | "complete_in_progress" | "completed" | "canceled" | "in_progress" | "expired";
-        /** StorefrontView */
-        StorefrontView: {
-            /** Handle */
-            handle: string;
-            /** Name */
-            name: string;
-            /** Bio */
-            bio: string;
-            /** Refund Policy */
-            refund_policy: string;
-            /** Products */
-            products: components["schemas"]["ProductView"][];
+        /** Report */
+        Report: {
+            /** Note */
+            note: string;
+            /**
+             * Remedy
+             * @default refund
+             * @enum {string}
+             */
+            remedy: "refund" | "fix";
         };
-        /** SupportInfo */
-        SupportInfo: {
+        /** StartCheckout */
+        StartCheckout: {
             /**
              * Email
-             * @description Support contact email
+             * Format: email
              */
-            email?: string | null;
-            /**
-             * Phone
-             * @description Support contact phone number
-             */
-            phone?: string | null;
-            /**
-             * Hours
-             * @description Support hours of operation
-             */
-            hours?: string | null;
-            /**
-             * Help Center Url
-             * @description URL to merchant's help center
-             */
-            help_center_url?: string | null;
+            email: string;
         };
-        /**
-         * SupportedEnum
-         * @enum {string}
-         */
-        SupportedEnum: "3ds" | "biometric" | "address_verification";
-        /** TaxBreakdownItem */
-        TaxBreakdownItem: {
-            /**
-             * Jurisdiction
-             * @description Tax jurisdiction name (e.g., 'California State Tax', 'City of San Francisco')
-             */
-            jurisdiction: string;
-            /**
-             * Rate
-             * @description Tax rate as a decimal (e.g., 0.0875 for 8.75%)
-             */
-            rate: number;
-            /**
-             * Amount
-             * @description Tax amount in minor currency units (e.g. 100 cents for $1.00 or 100 for ¥100)
-             */
-            amount: number;
+        /** Stats */
+        Stats: {
+            /** Sales */
+            sales: number;
+            /** Gross Label */
+            gross_label: string;
+            /** Held Label */
+            held_label: string;
+            /** Released Label */
+            released_label: string;
+            /** Refunded Label */
+            refunded_label: string;
+            /** Refunds From Holds Label */
+            refunds_from_holds_label: string;
+            /** Reports */
+            reports: number;
+            /** Kept Final */
+            kept_final: number;
+            /** Refunded Reports */
+            refunded_reports: number;
+            /** Waiting */
+            waiting: number;
+            /** Median Decision Ms */
+            median_decision_ms: number | null;
         };
-        /** TaxExemption */
-        TaxExemption: {
-            /**
-             * Certificate Id
-             * @description Unique identifier for the tax exemption certificate
-             */
-            certificate_id: string;
-            /** @description Type of tax exemption certificate */
-            certificate_type: components["schemas"]["CertificateType"];
-            /**
-             * Exempt Regions
-             * @description List of regions where the exemption applies (e.g., state codes)
-             */
-            exempt_regions?: string[] | null;
-            /**
-             * Expires At
-             * @description RFC 3339 timestamp when the exemption certificate expires
-             */
-            expires_at?: string | null;
+        /** StepView */
+        StepView: {
+            /** Step */
+            step: string;
+            /** Agent */
+            agent: string;
+            /** Role */
+            role: string;
+            /** Status */
+            status: string;
+            /** Attempts */
+            attempts: number;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Summary */
+            summary: string;
+            /** Detail */
+            detail: {
+                [key: string]: unknown;
+            };
+            /** Error */
+            error: string | null;
+            /** Ledger Seq */
+            ledger_seq: number | null;
         };
-        /** Total */
-        Total: {
-            /** @description Type of total line item */
-            type: components["schemas"]["Type3"];
-            /**
-             * Display Text
-             * @description Localized display text for this total
-             */
-            display_text: string;
-            /**
-             * Amount
-             * @description Amount in minor currency units (e.g. 100 cents for $1.00 or 100 for ¥100)
-             */
-            amount: number;
-            /**
-             * Presentment Amount
-             * @description Amount in presentment currency minor units if different from settlement currency
-             */
-            presentment_amount?: number | null;
-            /**
-             * Description
-             * @description Additional descriptive text for this total
-             */
-            description?: string | null;
-            /**
-             * Breakdown
-             * @description Detailed breakdown for tax totals
-             */
-            breakdown?: components["schemas"]["TaxBreakdownItem"][] | null;
+        /** StorefrontView */
+        StorefrontView: {
+            creator: components["schemas"]["CreatorCard"];
+            /** Products */
+            products: components["schemas"]["ProductCard"][];
+            /** Policy */
+            policy: string;
         };
-        /**
-         * Touchpoint
-         * @enum {string}
-         */
-        Touchpoint: "first" | "last";
-        /** TransferView */
-        TransferView: {
-            /** Id */
-            id: string;
-            /** Amount */
-            amount: number;
-            /** Reversed */
-            reversed: number;
-        };
-        /** TrustView */
-        TrustView: {
-            /** Chains */
-            chains: components["schemas"]["ChainView"][];
-            /** Queue Ready */
-            queue_ready: number;
-            /** Queue Failed */
-            queue_failed: number;
-            /** Queue Oldest Seconds */
-            queue_oldest_seconds: number;
-        };
-        /**
-         * Type
-         * @enum {string}
-         */
-        Type: "url" | "platform" | "unknown";
-        /**
-         * Type1
-         * @enum {string}
-         */
-        Type1: "disclaimer";
-        /**
-         * Type2
-         * @enum {string}
-         */
-        Type2: "percentage" | "fixed" | "bogo" | "volume";
-        /**
-         * Type3
-         * @enum {string}
-         */
-        Type3: "items_base_amount" | "items_discount" | "subtotal" | "discount" | "fulfillment" | "tax" | "fee" | "gift_wrap" | "tip" | "store_credit" | "total" | "amount_refunded";
-        /**
-         * Type4
-         * @enum {string}
-         */
-        Type4: "shipping" | "digital" | "pickup" | "local_delivery";
-        /**
-         * Type5
-         * @enum {string}
-         */
-        Type5: "terms_of_use" | "privacy_policy" | "return_policy" | "shipping_policy" | "contact_us" | "about_us" | "faq" | "support";
-        /**
-         * Type6
-         * @enum {string}
-         */
-        Type6: "shipping" | "pickup" | "digital";
-        /**
-         * Type7
-         * @enum {string}
-         */
-        Type7: "challenge" | "frictionless";
-        /**
-         * Type8
-         * @enum {string}
-         */
-        Type8: "mandated" | "preferred";
-        /**
-         * Type9
-         * @enum {string}
-         */
-        Type9: "low_risk";
-        /**
-         * Unit
-         * @enum {string}
-         */
-        Unit: "g" | "kg" | "oz" | "lb";
-        /**
-         * Unit1
-         * @enum {string}
-         */
-        Unit1: "cm" | "in";
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -3484,29 +902,6 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
-        };
-        /** VariantOption */
-        VariantOption: {
-            /**
-             * Name
-             * @description Variant attribute name (e.g., 'Size', 'Color')
-             */
-            name: string;
-            /**
-             * Value
-             * @description Variant attribute value (e.g., 'Large', 'Blue')
-             */
-            value: string;
-        };
-        /** WeightInfo */
-        WeightInfo: {
-            /**
-             * Value
-             * @description Numeric weight value
-             */
-            value: number;
-            /** @description Unit of measurement for weight */
-            unit: components["schemas"]["Unit"];
         };
     };
     responses: never;
@@ -3557,11 +952,12 @@ export interface operations {
             };
         };
     };
-    stripe_webhook_webhooks_stripe_post: {
+    razorpay_webhook_webhooks_razorpay_post: {
         parameters: {
             query?: never;
             header?: {
-                "stripe-signature"?: string;
+                "x-razorpay-signature"?: string;
+                "x-razorpay-event-id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -3586,42 +982,7 @@ export interface operations {
             };
         };
     };
-    agent_request_v1_agent_requests_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HelpRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HelpReply"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ucp_profile__well_known_ucp_get: {
+    public_keys__well_known_countersign_keys_json_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3637,13 +998,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        [key: string]: {
+                            [key: string]: string;
+                        }[];
                     };
                 };
             };
         };
     };
-    signing_keys__well_known_countersign_keys_json_get: {
+    stores_v1_stores_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3658,54 +1021,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CreatorCard"][];
                 };
             };
         };
     };
-    config_v1_config_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PublicConfig"];
-                };
-            };
-        };
-    };
-    list_storefronts_v1_storefronts_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StorefrontView"][];
-                };
-            };
-        };
-    };
-    get_storefront_v1_storefronts__handle__get: {
+    store_v1_stores__handle__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3736,10 +1057,243 @@ export interface operations {
             };
         };
     };
-    get_receipt_v1_receipts__order_id__get: {
+    product_v1_stores__handle__products__slug__get: {
         parameters: {
             query?: never;
             header?: never;
+            path: {
+                handle: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_checkout_v1_stores__handle__products__slug__checkout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartCheckout"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_v1_orders__order_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPayment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Confirmed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_order_v1_buyer_order_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_v1_download_get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_v1_buyer_reports_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Report"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Opened"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    case_v1_cases__case_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receipt_v1_receipts__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path: {
                 order_id: string;
             };
@@ -3769,30 +1323,12 @@ export interface operations {
             };
         };
     };
-    get_trust_v1_trust_get: {
+    console_v1_console__handle__get: {
         parameters: {
             query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TrustView"];
-                };
+            header?: {
+                authorization?: string | null;
             };
-        };
-    };
-    get_ledger_v1_ledger__handle__get: {
-        parameters: {
-            query?: never;
-            header?: never;
             path: {
                 handle: string;
             };
@@ -3806,335 +1342,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SkeletonView"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    start_v1_checkouts_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewCheckout"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NewCheckoutReply"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    pay_v1_checkouts__session_id__pay_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PayRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PayReply"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_order_v1_buyer_order_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BuyerView"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    begin_passkey_v1_buyer_passkey_begin_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PasskeyStep"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    register_passkey_v1_buyer_passkey_register_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyReply"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    confirm_passkey_v1_buyer_passkey_confirm_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyReply"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    confirm_email_v1_buyer_email_confirm_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    make_download_link_v1_buyer_files__delivery_id__post: {
-        parameters: {
-            query?: never;
-            header?: {
-                authorization?: string | null;
-            };
-            path: {
-                delivery_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DownloadLink"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    download_v1_files__token__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_console_v1_console_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
                     "application/json": components["schemas"]["ConsoleView"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    get_order_v1_console_orders__order_id__get: {
+    check_listing_v1_console__handle__products__slug__check_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path: {
-                order_id: string;
+                slug: string;
+                handle: string;
             };
             cookie?: never;
         };
@@ -4146,7 +1376,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrderView"];
+                    "application/json": components["schemas"]["PreflightView"];
                 };
             };
             /** @description Validation Error */
@@ -4160,160 +1390,20 @@ export interface operations {
             };
         };
     };
-    get_timeline_v1_console_orders__order_id__timeline_get: {
+    decide_v1_console_cases__case_id__decision_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                authorization?: string | null;
+            };
             path: {
-                order_id: string;
+                case_id: string;
             };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EntryView"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_dispute_v1_console_disputes__dispute_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                dispute_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DisputeView"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_packet_v1_console_disputes__dispute_id__packet_pdf_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                dispute_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_trace_v1_console_traces__trace_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                trace_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SpanView"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    puzzle_v1_demo_puzzle_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Puzzle"];
-                };
-            };
-        };
-    };
-    run_v1_demo_runs_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RunRequest"];
+                "application/json": components["schemas"]["Decision"];
             };
         };
         responses: {
@@ -4323,7 +1413,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["CaseView"];
                 };
             };
             /** @description Validation Error */
@@ -4337,13 +1427,48 @@ export interface operations {
             };
         };
     };
-    follow_v1_demo_orders__order_id__events_get: {
+    fix_v1_console_cases__case_id__fix_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_fix_v1_console_cases__case_id__fix_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixReply"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_sim_razorpay_pay_post: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                order_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -4355,15 +1480,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

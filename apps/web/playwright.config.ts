@@ -21,6 +21,9 @@ export default defineConfig({
     : [
         {
           command: "uv run -q python -m tools.dev api",
+          env: {
+            DATABASE_URL: process.env.DATABASE_URL ?? "postgresql://localhost/countersign_dev",
+          },
           cwd: "../..",
           url: "http://localhost:8000/ready",
           reuseExistingServer: !process.env.CI,
