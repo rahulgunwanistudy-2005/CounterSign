@@ -6,11 +6,14 @@ report runs the seven agents on the worker, so the console opens with a mix of v
 
 import asyncio
 
+from sqlalchemy import func, select
+
 from apps.worker.main import run_one
 from packages.application import cases, checkout
 from packages.application.app import App
 from packages.application.jobs import build_handlers
 from packages.domain.cases import Remedy
+from packages.storage.models import Order
 
 SALES = (
     (
@@ -76,6 +79,10 @@ async def run_sales(app: App) -> None:
     if app.simulator is None:
         print("Demo sales only run with the Razorpay simulator. Skipped.")
         return
+    async with app.sessions() as db:
+        if await db.scalar(select(func.count()).select_from(Order)):
+            print("The demo already has sales. Skipped.")
+            return
     for handle, slug, email, note in SALES:
         order_id = await _pay(app, handle, slug, email)
         if note is not None:

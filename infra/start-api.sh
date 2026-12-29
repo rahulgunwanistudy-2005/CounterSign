@@ -3,7 +3,8 @@ set -eu
 
 if [ "${COUNTERSIGN_BOOTSTRAP_DB:-0}" = 1 ]; then
   alembic upgrade head
-  python -m infra.seed
+  # Stores, plus a few real sales and reports on a new demo database (simulator only).
+  python -m infra.seed --sales
 fi
 
 # No access log: download links carry a token in the path.
