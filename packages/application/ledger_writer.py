@@ -20,6 +20,7 @@ async def record(
     kind: EntryKind,
     data: dict[str, Any],
     order_id: str | None = None,
+    case_id: str | None = None,
 ) -> LedgerEntry:
     await session.execute(
         insert(LedgerChain)
@@ -35,6 +36,8 @@ async def record(
     assert head is not None
     now = app.now()
     seq = head.head_seq + 1
+    if case_id is not None:
+        data = {"case": case_id, **data}
     payload = build_payload(
         chain=creator_id, seq=seq, kind=kind.value, at=now, order_id=order_id, data=data
     )
@@ -44,6 +47,7 @@ async def record(
         seq=seq,
         kind=kind.value,
         order_id=order_id,
+        case_id=case_id,
         prev_hash=entry.link.prev_hash,
         payload_hash=entry.link.payload_hash,
         entry_hash=entry.link.entry_hash,

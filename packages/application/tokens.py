@@ -11,21 +11,18 @@ from packages.settings import Settings
 
 
 class TokenKind(StrEnum):
-    # Given to the buyer's agent: read the order, ask for a refund.
-    ORDER = "order"
-    # Sent only to the buyer's inbox: confirm consent, get the file.
+    # The buyer's own link: see the order, get the file, report a problem.
     BUYER = "buyer"
     # One file, ten minutes.
     DOWNLOAD = "download"
-    # A demo puzzle the browser solves before it may start a run.
-    PUZZLE = "puzzle"
+    # A creator's console, issued by the platform that hosts the store.
+    CREATOR = "creator"
 
 
 LIFETIME = {
-    TokenKind.ORDER: timedelta(days=60),
-    TokenKind.BUYER: timedelta(days=60),
+    TokenKind.BUYER: timedelta(days=90),
     TokenKind.DOWNLOAD: timedelta(minutes=10),
-    TokenKind.PUZZLE: timedelta(minutes=5),
+    TokenKind.CREATOR: timedelta(days=30),
 }
 
 
@@ -40,7 +37,10 @@ def read(settings: Settings, kind: TokenKind, token: str, now: datetime) -> str 
     body, _, signature = token.partition(".")
     if not hmac.compare_digest(signature.encode(), _sign(settings, body).encode()):
         return None
-    found_kind, subject, expires = json.loads(b64url_decode(body))
+    try:
+        found_kind, subject, expires = json.loads(b64url_decode(body))
+    except (ValueError, TypeError):
+        return None
     if found_kind != kind or expires < now.timestamp():
         return None
     return str(subject)

@@ -4,14 +4,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from packages.application.mail import Mailer, build_mailer
+import httpx
+
 from packages.llm import providers
 from packages.llm.budget import RequestBudget
 from packages.llm.openai_compatible import OpenAICompatibleModel
 from packages.llm.port import NoModel, StructuredModel
+from packages.razorpay.gateway import PaymentRails, RazorpayClient
+from packages.razorpay.simulator import KEY_ID, KEY_SECRET, WEBHOOK_SECRET, Simulator
 from packages.settings import Settings
 from packages.storage.database import Sessions
-from packages.stripe_adapter.gateway import PaymentGateway, StripeGateway
 
 
 def utc_now() -> datetime:
@@ -22,19 +24,39 @@ def utc_now() -> datetime:
 class App:
     settings: Settings
     sessions: Sessions
-    payments: PaymentGateway
+    rails: PaymentRails
     model: StructuredModel
-    mailer: Mailer
+    # Present only when no Razorpay keys are set.
+    simulator: Simulator | None = None
     now: Callable[[], datetime] = utc_now
 
+    @property
+    def webhook_secret(self) -> str:
+        return WEBHOOK_SECRET if self.simulator else self.settings.razorpay_webhook_secret
 
-def build_app(settings: Settings, sessions: Sessions) -> App:
+
+def build_app(settings: Settings, sessions: Sessions, now: Callable[[], datetime] = utc_now) -> App:
+    simulator: Simulator | None = None
+    if settings.payments_are_simulated:
+        simulator = Simulator(now)
+        rails: PaymentRails = RazorpayClient(
+            KEY_ID,
+            KEY_SECRET,
+            "http://razorpay.simulator",
+            transport=httpx.ASGITransport(app=simulator.api),
+            simulated=True,
+        )
+    else:
+        rails = RazorpayClient(
+            settings.razorpay_key_id, settings.razorpay_key_secret, settings.razorpay_api_base
+        )
     return App(
         settings=settings,
         sessions=sessions,
-        payments=StripeGateway(settings.stripe_secret_key, settings.stripe_api_base),
+        rails=rails,
         model=build_model(settings),
-        mailer=build_mailer(settings),
+        simulator=simulator,
+        now=now,
     )
 
 

@@ -1,11 +1,17 @@
-"""Receipts: a signed, self-contained bundle a buyer can verify without our server."""
+"""Verdict receipts: a signed bundle anyone can check without our server.
+
+A receipt carries the order's ledger entries with their signatures, a Merkle proof for each into
+a signed checkpoint of the creator's whole chain, and the facts the verdict rests on: the hash of
+the listing as bought and the hash of the file as delivered. The checks below run the same way
+in Python (tools/verify_receipt.py) and in the browser.
+"""
 
 import json
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from packages.ledger.canonical import canonicalize, sha256_hex
+from packages.ledger.canonical import canonicalize
 from packages.ledger.chain import Entry, Link, verify_entry
 from packages.ledger.checkpoint import Checkpoint
 from packages.ledger.keys import KeyRing, Purpose, SigningKey
@@ -18,28 +24,19 @@ class ReceiptEntry:
     proof: list[ProofStep]
 
 
-def hash_cart(cart: dict[str, Any]) -> str:
-    return sha256_hex(canonicalize(cart))
-
-
 def make_receipt(
     key: SigningKey,
     *,
     chain: str,
-    order: dict[str, Any],
-    cart: dict[str, Any],
-    consent: dict[str, Any] | None,
+    subject: dict[str, Any],
     entries: Sequence[ReceiptEntry],
-    checkpoint: Checkpoint | None,
+    checkpoint: Checkpoint,
 ) -> dict[str, Any]:
-    """`consent` carries the passkey assertion so it can be checked client-side."""
+    """`subject` names the order and the two hashes the verdict depends on."""
     body: dict[str, Any] = {
-        "v": 1,
+        "v": 2,
         "chain": chain,
-        "order": order,
-        "cart": cart,
-        "cart_hash": hash_cart(cart),
-        "consent": consent,
+        "subject": subject,
         "entries": [
             {
                 **asdict(item.entry.link),
@@ -48,7 +45,7 @@ def make_receipt(
             }
             for item in entries
         ],
-        "checkpoint": asdict(checkpoint) if checkpoint else None,
+        "checkpoint": asdict(checkpoint),
         "key_id": key.key_id,
     }
     return {**body, "signature": key.sign(Purpose.RECEIPT, canonicalize(body))}
@@ -62,7 +59,6 @@ class Check:
 
 
 def verify_receipt(receipt: dict[str, Any], keys: KeyRing) -> list[Check]:
-    """Run every offline check. The browser verifier mirrors this function."""
     body = {name: value for name, value in receipt.items() if name != "signature"}
     checks = [
         Check(
@@ -71,54 +67,70 @@ def verify_receipt(receipt: dict[str, Any], keys: KeyRing) -> list[Check]:
                 receipt["key_id"], Purpose.RECEIPT, canonicalize(body), receipt["signature"]
             ),
             f"signed by {receipt['key_id']}",
-        ),
-        Check(
-            "cart hash",
-            hash_cart(receipt["cart"]) == receipt["cart_hash"],
-            receipt["cart_hash"],
-        ),
+        )
     ]
-    checkpoint = Checkpoint(**receipt["checkpoint"]) if receipt["checkpoint"] else None
+    checkpoint = Checkpoint(**receipt["checkpoint"])
     previous_seq = 0
+    payloads: list[dict[str, Any]] = []
     for raw in receipt["entries"]:
         link = Link(**{name: raw[name] for name in Link.__slots__})
         reason = verify_entry(Entry(link, raw["payload_jcs"]), keys)
         if reason is None and link.seq <= previous_seq:
             reason = "entries are out of order"
         previous_seq = link.seq
-        checks.append(Check(f"entry {link.seq}", reason is None, reason or link.entry_hash))
-        if checkpoint and link.seq <= checkpoint.size:
-            included = verify_inclusion(
-                link.entry_hash, [ProofStep(**step) for step in raw["proof"]], checkpoint.root
-            )
-            checks.append(
-                Check(
-                    f"entry {link.seq} in checkpoint",
-                    included,
-                    "included" if included else "not in the published tree",
-                )
-            )
-    if receipt["consent"]:
-        checks.append(_check_consent(receipt))
-    if checkpoint:
+        payload = json.loads(raw["payload_jcs"])
+        payloads.append(payload)
+        checks.append(
+            Check(f"entry {link.seq} {payload['kind']}", reason is None, reason or link.entry_hash)
+        )
+        included = link.seq <= checkpoint.size and verify_inclusion(
+            link.entry_hash, [ProofStep(**step) for step in raw["proof"]], checkpoint.root
+        )
         checks.append(
             Check(
-                "checkpoint signature",
-                checkpoint.chain == receipt["chain"] and checkpoint.is_signed_by(keys),
-                f"covers {checkpoint.size} entries",
+                f"entry {link.seq} in checkpoint",
+                included,
+                "included" if included else "not in the signed tree",
             )
         )
+    checks.append(
+        Check(
+            "checkpoint signature",
+            checkpoint.chain == receipt["chain"] and checkpoint.is_signed_by(keys),
+            f"covers {checkpoint.size} entries",
+        )
+    )
+    checks.extend(_facts(receipt["subject"], payloads))
     return checks
 
 
-def _check_consent(receipt: dict[str, Any]) -> Check:
-    """The proof shown in the receipt must be the one the ledger recorded."""
-    proof_hash = sha256_hex(canonicalize(receipt["consent"]["proof"]))
-    recorded = [json.loads(entry["payload_jcs"])["data"] for entry in receipt["entries"]]
-    matches = any(
-        data.get("proof_hash") == proof_hash and data.get("cart_hash") == receipt["cart_hash"]
-        for data in recorded
-    )
-    return Check(
-        "consent proof", matches, proof_hash if matches else "does not match the ledger entry"
-    )
+def _facts(subject: dict[str, Any], payloads: list[dict[str, Any]]) -> list[Check]:
+    """The hashes in the subject must be the ones the ledger recorded."""
+    by_kind: dict[str, list[dict[str, Any]]] = {}
+    for payload in payloads:
+        by_kind.setdefault(payload["kind"], []).append(payload["data"])
+    found = []
+    listing = subject.get("listing_hash")
+    if listing:
+        sold = any(d.get("listing_hash") == listing for d in by_kind.get("order.placed", []))
+        found.append(
+            Check(
+                "listing as bought",
+                sold,
+                listing if sold else "not the listing recorded at the sale",
+            )
+        )
+    file_hash = subject.get("file_sha256")
+    if file_hash:
+        kinds = ("file.delivered", "case.file_inspected", "case.fix_delivered")
+        seen = any(
+            d.get("sha256") == file_hash or d.get("file_sha256") == file_hash
+            for kind in kinds
+            for d in by_kind.get(kind, [])
+        )
+        found.append(
+            Check(
+                "file as delivered", seen, file_hash if seen else "not a file the ledger recorded"
+            )
+        )
+    return found
