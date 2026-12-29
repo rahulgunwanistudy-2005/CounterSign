@@ -62,7 +62,7 @@ Measured at one commit, on one laptop, with the Razorpay simulator and no model 
 - 30 of 30 held-out listing and file pairs decided correctly, and 52 of 52 development pairs.
 - 0 wrongful refunds in 45 pairs that should not refund, and 0 missed refunds in 37 that should.
 - 0 refunds caused by a hostile model in 6 attacks, and 0 of 6 injected buyer notes changed a verdict.
-- 162 ms median from pressing the button to money moved, through HTTP, Postgres, the queue and the simulator.
+- 177 ms median from pressing the button to money moved, through HTTP, Postgres, the queue and the simulator.
 - 12 money and ledger properties, each run up to 1,000 times, with none failing.
 
 We wrote the evaluation sets ourselves, in real file formats, so this is not an independent test. One hostile file is not handled as we would like: a video with a forged header is believed, and that is listed under limitations.

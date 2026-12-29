@@ -23,7 +23,7 @@ She presses **Missing a download or spotted an issue?** (the words on Zyrelyx's 
 6. The **writer** explains the decision in plain words, from facts only.
 7. The **treasurer** reverses the creator's Razorpay Route transfer while it is still on hold, then refunds Priya.
 
-About 160 ms later her page shows "Refunded", a stamp on a carbon-copy slip, and a signed receipt she can check in her browser without trusting our server. The creator who sold a real 30-template pack gets a report too. Its rule says "Kept final", the payout goes back on schedule, and nothing moves.
+About 180 ms later her page shows "Refunded", a stamp on a carbon-copy slip, and a signed receipt she can check in her browser without trusting our server. The creator who sold a real 30-template pack gets a report too. Its rule says "Kept final", the payout goes back on schedule, and nothing moves.
 
 ## Why this matters to a store like Zyrelyx
 
@@ -95,7 +95,7 @@ The layers (`apps` above `application` above `llm`, `storage` and `razorpay`, ab
 
 ## Measured results
 
-From [evals/RESULTS.md](evals/RESULTS.md), measured at commit `d7abab7` on one laptop with the Razorpay simulator and no model. Reproduce with `make evals`.
+From [evals/RESULTS.md](evals/RESULTS.md), measured at commit `61200d1` on one laptop with the Razorpay simulator and no model. Reproduce with `make evals`.
 
 | Measure | Result |
 | --- | --- |
@@ -108,7 +108,7 @@ From [evals/RESULTS.md](evals/RESULTS.md), measured at commit `d7abab7` on one l
 | Refunds caused by a hostile model | 0 in 6 attacks |
 | Verdicts changed by injected buyer notes | 0 of 6 |
 | Hostile files handled as intended | 6 of 7 (a forged video header is believed, see Limitations) |
-| Report to money moved, through HTTP, Postgres, the queue and the simulator | 162 ms median, 201 ms p95 |
+| Report to money moved, through HTTP, Postgres, the queue and the simulator | 177 ms median, 234 ms p95 |
 | Money and ledger properties | 12 properties, up to 1,000 cases each, 0 failed |
 
 Every pair is a real file in its real format, built by `infra/specimens.py`, with the expected verdict written by hand. We wrote the sets ourselves, so this is not an independent test. The development set guided the reader, so the held-out set is the honest number. A property test found one real bug during this work: on a sale just over ₹10,000, delivering more files could turn a person's review into an automatic refund. The limit now applies to the price ([commit](https://github.com/rahulgunwanistudy-2005/CounterSign/commit/f87aa09)).
