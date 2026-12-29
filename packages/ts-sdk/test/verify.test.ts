@@ -28,46 +28,42 @@ describe("receipt", () => {
   it("accepts a receipt made by the Python service", async () => {
     const checks = await run(load());
     expect(checks.filter((check) => !check.passed)).toEqual([]);
-    expect(checks.map((check) => check.id)).toContain("passkey");
+    expect(checks.map((check) => check.id)).toEqual(
+      expect.arrayContaining(["receipt", "checkpoint", "listing", "file"]),
+    );
   });
 
-  const tampering: [string, (fixture: Fixture) => void, string][] = [
-    ["a changed price", (f) => void (f.receipt.cart.total = 1), "cart"],
-    ["a changed amount", (f) => void (f.receipt.order.amount = 1), "receipt"],
+  const entryId = (index: number) => (f: Fixture) => `entry-${f.receipt.entries[index]!.seq}`;
+  const tampering: [string, (fixture: Fixture) => void, string | ((f: Fixture) => string)][] = [
+    ["a changed refund", (f) => void (f.receipt.subject.refunded = 0), "receipt"],
     [
       "a changed ledger fact",
       (f) => {
         const entry = f.receipt.entries[1]!;
-        entry.payload_jcs = entry.payload_jcs.replace("1900", "1901");
+        entry.payload_jcs = entry.payload_jcs.replace("149900", "149901");
       },
-      "entry-2",
+      entryId(1),
     ],
     [
       "a signature moved from another entry",
       (f) => void (f.receipt.entries[0]!.signature = f.receipt.entries[1]!.signature),
-      "entry-1",
+      entryId(0),
     ],
-    ["a swapped proof", (f) => void (f.receipt.entries[0]!.proof = []), "entry-1"],
+    ["a swapped proof", (f) => void (f.receipt.entries[0]!.proof = []), entryId(0)],
     [
       "a checkpoint for another chain",
-      (f) => void (f.receipt.checkpoint!.chain = "cr_x"),
+      (f) => void (f.receipt.checkpoint.chain = "crt_x"),
       "checkpoint",
     ],
-    ["a stronger consent label", (f) => void (f.receipt.consent!.proof.nonce = "AAAA"), "passkey"],
+    ["another listing", (f) => void (f.receipt.subject.listing_hash = "0".repeat(64)), "listing"],
+    ["another file", (f) => void (f.receipt.subject.file_sha256 = "0".repeat(64)), "file"],
     ["an unknown signer", (f) => void (f.keys.keys = []), "receipt"],
-    [
-      "a swapped passkey signature",
-      (f) => {
-        const proof = f.receipt.consent!.proof;
-        proof.signature = String(proof.signature).slice(0, -2) + "AA";
-      },
-      "passkey",
-    ],
   ];
   it.each(tampering)("notices %s", async (_, change, id) => {
     const fixture = load();
+    const expected = typeof id === "string" ? id : id(fixture);
     change(fixture);
-    expect(await failed(fixture)).toContain(id);
+    expect(await failed(fixture)).toContain(expected);
   });
 
   it("does not accept a key that borrows a trusted id", async () => {

@@ -28,34 +28,24 @@ export interface Checkpoint {
   signature: string;
 }
 
-export interface Consent {
-  level: string;
-  method: string;
-  proof: { [key: string]: Json };
+export interface Subject {
+  order: string;
+  amount: number;
+  refunded: number;
+  currency: string;
+  listing_hash: string;
+  file_sha256: string | null;
+  case: string | null;
+  outcome: string | null;
+  payments: "razorpay_simulator" | "razorpay_test_mode";
 }
 
 export interface Receipt {
   v: number;
   chain: string;
-  order: {
-    id: string;
-    channel: string;
-    agent: string | null;
-    amount: number;
-    currency: string;
-    paid_at: string | null;
-    files: { name: string; sha256: string; fingerprint: string }[];
-  };
-  cart: {
-    lines: { product: string; title: string; unit_amount: number; quantity: number }[];
-    total: number;
-    currency: string;
-    [key: string]: Json;
-  };
-  cart_hash: string;
-  consent: Consent | null;
+  subject: Subject;
   entries: ReceiptEntry[];
-  checkpoint: Checkpoint | null;
+  checkpoint: Checkpoint;
   key_id: string;
   signature: string;
 }
