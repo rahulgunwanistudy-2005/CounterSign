@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "measured_at": "2026-12-29T08:32:21+00:00",
+  "commit": "61feb38+uncommitted",
+  "python": "3.12.11",
+  "machine": "Darwin arm64, 8 cores",
+  "command": "uv run python -m evals claims"
+ },
+ "sentences": 50,
+ "sentences_exact": 49,
+ "promises_expected": 31,
+ "true_positives": 30,
+ "false_positives": 0,
+ "false_negatives": 1,
+ "precision": 1.0,
+ "recall": 0.9677,
+ "misses": [
+  {
+   "text": "40 Canva templates, each with 2 colour options",
+   "expected": [
+    [
+     "template",
+     40
+    ]
+   ],
+   "got": [],
+   "ok": false
+  }
+ ]
+}

@@ -1,0 +1,1897 @@
+{
+ "meta": {
+  "measured_at": "2026-12-29T08:32:21+00:00",
+  "commit": "61feb38+uncommitted",
+  "python": "3.12.11",
+  "machine": "Darwin arm64, 8 cores",
+  "command": "uv run python -m evals verdicts"
+ },
+ "development": {
+  "pairs": 52,
+  "outcome_correct": 52,
+  "refund_amount_correct": 52,
+  "counts_checked": 49,
+  "counts_correct": 49,
+  "wrongful_refunds": 0,
+  "honest_pairs": 23,
+  "not_refund_pairs": 28,
+  "missed_refunds": 0,
+  "refund_pairs": 24,
+  "confusion": [
+   {
+    "expected": "creator_review",
+    "got": "creator_review",
+    "pairs": 5
+   },
+   {
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "pairs": 23
+   },
+   {
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "pairs": 24
+   }
+  ],
+  "by_category": {
+   "honest": {
+    "pairs": 23,
+    "correct": 23
+   },
+   "review": {
+    "pairs": 5,
+    "correct": 5
+   },
+   "short": {
+    "pairs": 18,
+    "correct": 18
+   },
+   "small_shortfall": {
+    "pairs": 6,
+    "correct": 6
+   }
+  },
+  "ms_median": 0.94,
+  "ms_p95": 39.0,
+  "misses": [],
+  "rows": [
+   {
+    "id": "canva-honest-10",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 10
+    },
+    "counts": {
+     "template": 10
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 7.76,
+    "why": ""
+   },
+   {
+    "id": "canva-honest-25",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 25
+    },
+    "counts": {
+     "template": 25
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 12.03,
+    "why": ""
+   },
+   {
+    "id": "canva-honest-30",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 30
+    },
+    "counts": {
+     "template": 30
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 14.36,
+    "why": ""
+   },
+   {
+    "id": "canva-honest-50",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 50
+    },
+    "counts": {
+     "template": 50
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 23.12,
+    "why": ""
+   },
+   {
+    "id": "canva-honest-100",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 100
+    },
+    "counts": {
+     "template": 100
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 45.25,
+    "why": ""
+   },
+   {
+    "id": "canva-more-than-promised",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 46
+    },
+    "counts": {
+     "template": 46
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 19.74,
+    "why": "Delivering more than promised never refunds."
+   },
+   {
+    "id": "notion-honest",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 12
+    },
+    "counts": {
+     "template": 12
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 5.48,
+    "why": ""
+   },
+   {
+    "id": "luts-honest-junk",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "lut": 40
+    },
+    "counts": {
+     "lut": 40
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.91,
+    "why": "Mac and Windows junk is ignored."
+   },
+   {
+    "id": "presets-honest",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "preset": 25
+    },
+    "counts": {
+     "preset": 25
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.54,
+    "why": ""
+   },
+   {
+    "id": "fonts-dozen",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "font": 12
+    },
+    "counts": {
+     "font": 12
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.31,
+    "why": "Number words: a dozen."
+   },
+   {
+    "id": "ebook-pages",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "page": 150
+    },
+    "counts": {
+     "page": 150
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 47.85,
+    "why": ""
+   },
+   {
+    "id": "course-runtime",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "video": 10,
+     "runtime": 7600
+    },
+    "counts": {
+     "video": 10,
+     "runtime": 7600
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.48,
+    "why": ""
+   },
+   {
+    "id": "beats-honest",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "track": 15
+    },
+    "counts": {
+     "track": 15
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.97,
+    "why": ""
+   },
+   {
+    "id": "slides-honest",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "slide": 30
+    },
+    "counts": {
+     "slide": 30
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.15,
+    "why": ""
+   },
+   {
+    "id": "icons-indian-commas",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "icon": 1200
+    },
+    "counts": {
+     "icon": 1200
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.23,
+    "why": "Indian digit grouping."
+   },
+   {
+    "id": "mockups-honest",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "mockup": 20
+    },
+    "counts": {
+     "mockup": 20
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.87,
+    "why": ""
+   },
+   {
+    "id": "leads-rows",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "row": 10000
+    },
+    "counts": {
+     "row": 10000
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 9.66,
+    "why": ""
+   },
+   {
+    "id": "trap-each-uses-fonts",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 30
+    },
+    "counts": {
+     "template": 30
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 13.07,
+    "why": "'Each template uses 2 fonts' is not a promise of 2 font files."
+   },
+   {
+    "id": "trap-price-and-year",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "page": 52
+    },
+    "counts": {
+     "page": 52
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 16.99,
+    "why": "Prices and years are not counts."
+   },
+   {
+    "id": "trap-4k-resolution",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "video": 8
+    },
+    "counts": {
+     "video": 8
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.35,
+    "why": "'4K' is a resolution, not 4,000 of anything."
+   },
+   {
+    "id": "trap-up-to",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 8
+    },
+    "counts": {
+     "template": 8
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.11,
+    "why": "'up to 50%' is not a promise; one Word file holds 8 resume designs, one per page."
+   },
+   {
+    "id": "runtime-within-tolerance",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "runtime": 10500
+    },
+    "counts": {
+     "runtime": 10500
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.36,
+    "why": "2 h 55 min is within the 3% runtime tolerance of 3 h."
+   },
+   {
+    "id": "docs-with-links-counted",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 6
+    },
+    "counts": {
+     "template": 6
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 3.17,
+    "why": "Links inside an instructions PDF count; the PDF itself does not."
+   },
+   {
+    "id": "canva-12-of-50",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 149900,
+    "refund": 149900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 12
+    },
+    "counts": {
+     "template": 12
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 5.52,
+    "why": ""
+   },
+   {
+    "id": "canva-repeated-links",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 149900,
+    "refund": 149900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 25
+    },
+    "counts": {
+     "template": 25
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 21.07,
+    "why": "The same link twice counts once."
+   },
+   {
+    "id": "canva-split-duplicate-pdfs",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 149900,
+    "refund": 149900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 20
+    },
+    "counts": {
+     "template": 20
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 8.71,
+    "why": "Two copies of the same PDF."
+   },
+   {
+    "id": "presets-padded-copies",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 49900,
+    "refund": 49900,
+    "refund_ok": true,
+    "expected_counts": {
+     "preset": 18
+    },
+    "counts": {
+     "preset": 18
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.55,
+    "why": "Seven files are byte copies under new names."
+   },
+   {
+    "id": "luts-30-of-40",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 89900,
+    "refund": 89900,
+    "refund_ok": true,
+    "expected_counts": {
+     "lut": 30
+    },
+    "counts": {
+     "lut": 30
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.61,
+    "why": ""
+   },
+   {
+    "id": "mockups-renamed-pngs",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 79900,
+    "refund": 79900,
+    "refund_ok": true,
+    "expected_counts": {
+     "mockup": 14
+    },
+    "counts": {
+     "mockup": 14
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.47,
+    "why": "Six '.psd' files are PNG bytes."
+   },
+   {
+    "id": "fonts-6-of-10",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 59900,
+    "refund": 59900,
+    "refund_ok": true,
+    "expected_counts": {
+     "font": 6
+    },
+    "counts": {
+     "font": 6
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.18,
+    "why": ""
+   },
+   {
+    "id": "pages-90-of-120",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 39900,
+    "refund": 39900,
+    "refund_ok": true,
+    "expected_counts": {
+     "page": 90
+    },
+    "counts": {
+     "page": 90
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 30.15,
+    "why": ""
+   },
+   {
+    "id": "course-short-runtime",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 249900,
+    "refund": 249900,
+    "refund_ok": true,
+    "expected_counts": {
+     "runtime": 7200
+    },
+    "counts": {
+     "runtime": 7200
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.6,
+    "why": "2 hours against 3 promised."
+   },
+   {
+    "id": "course-missing-lessons",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 199900,
+    "refund": 199900,
+    "refund_ok": true,
+    "expected_counts": {
+     "video": 8
+    },
+    "counts": {
+     "video": 8
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.32,
+    "why": ""
+   },
+   {
+    "id": "beats-15-of-20",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 119900,
+    "refund": 119900,
+    "refund_ok": true,
+    "expected_counts": {
+     "track": 15
+    },
+    "counts": {
+     "track": 15
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.9,
+    "why": ""
+   },
+   {
+    "id": "slides-20-of-30",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 69900,
+    "refund": 69900,
+    "refund_ok": true,
+    "expected_counts": {
+     "slide": 20
+    },
+    "counts": {
+     "slide": 20
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.12,
+    "why": ""
+   },
+   {
+    "id": "icons-500-of-1000",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 99900,
+    "refund": 99900,
+    "refund_ok": true,
+    "expected_counts": {
+     "icon": 500
+    },
+    "counts": {
+     "icon": 500
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.1,
+    "why": ""
+   },
+   {
+    "id": "rows-short",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 149900,
+    "refund": 149900,
+    "refund_ok": true,
+    "expected_counts": {
+     "row": 3000
+    },
+    "counts": {
+     "row": 3000
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 3.41,
+    "why": ""
+   },
+   {
+    "id": "empty-zip",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 59900,
+    "refund": 59900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 0
+    },
+    "counts": {
+     "template": 0
+    },
+    "counts_ok": true,
+    "reasons": [
+     "nothing_delivered"
+    ],
+    "ms": 0.06,
+    "why": "Nothing was delivered."
+   },
+   {
+    "id": "only-junk",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 89900,
+    "refund": 89900,
+    "refund_ok": true,
+    "expected_counts": {
+     "lut": 0
+    },
+    "counts": {
+     "lut": 0
+    },
+    "counts_ok": true,
+    "reasons": [
+     "nothing_delivered"
+    ],
+    "ms": 0.06,
+    "why": "Only system junk."
+   },
+   {
+    "id": "readme-only",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 69900,
+    "refund": 69900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 0
+    },
+    "counts": {
+     "template": 0
+    },
+    "counts_ok": true,
+    "reasons": [
+     "nothing_delivered"
+    ],
+    "ms": 0.08,
+    "why": ""
+   },
+   {
+    "id": "wrong-family-links",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 49900,
+    "refund": 49900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 1
+    },
+    "counts": {
+     "template": 1
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 9.81,
+    "why": "Video links are not templates. The PDF itself counts as one, which is kinder to the creator."
+   },
+   {
+    "id": "pages-118-of-120",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 667,
+    "refund": 667,
+    "refund_ok": true,
+    "expected_counts": {
+     "page": 118
+    },
+    "counts": {
+     "page": 118
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 39.0,
+    "why": "Under 10% short: the missing share is refunded."
+   },
+   {
+    "id": "templates-48-of-50",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 5996,
+    "refund": 5996,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 48
+    },
+    "counts": {
+     "template": 48
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 20.46,
+    "why": "Under 10% short: the missing share is refunded."
+   },
+   {
+    "id": "icons-970-of-1000",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 2997,
+    "refund": 2997,
+    "refund_ok": true,
+    "expected_counts": {
+     "icon": 970
+    },
+    "counts": {
+     "icon": 970
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 0.15,
+    "why": "Under 10% short: the missing share is refunded."
+   },
+   {
+    "id": "rows-9500-of-10000",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 7495,
+    "refund": 7495,
+    "refund_ok": true,
+    "expected_counts": {
+     "row": 9500
+    },
+    "counts": {
+     "row": 9500
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 9.18,
+    "why": "Under 10% short: the missing share is refunded."
+   },
+   {
+    "id": "luts-37-of-40",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 6743,
+    "refund": 6743,
+    "refund_ok": true,
+    "expected_counts": {
+     "lut": 37
+    },
+    "counts": {
+     "lut": 37
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 0.78,
+    "why": "Under 10% short: the missing share is refunded."
+   },
+   {
+    "id": "runtime-small-gap",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 6717,
+    "refund": 6717,
+    "refund_ok": true,
+    "expected_counts": {
+     "runtime": 13500
+    },
+    "counts": {
+     "runtime": 13500
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 0.36,
+    "why": "3 h 45 min against 4 h; the 3% tolerance is applied first."
+   },
+   {
+    "id": "no-countable-promise",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {},
+    "counts": {},
+    "counts_ok": true,
+    "reasons": [
+     "no_countable_promise"
+    ],
+    "ms": 1.03,
+    "why": "Nothing countable: a person decides."
+   },
+   {
+    "id": "vague-bundle",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {},
+    "counts": {},
+    "counts_ok": true,
+    "reasons": [
+     "no_countable_promise"
+    ],
+    "ms": 1.31,
+    "why": ""
+   },
+   {
+    "id": "over-auto-limit",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 300
+    },
+    "counts": {
+     "template": 300
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met",
+     "over_the_automatic_limit"
+    ],
+    "ms": 131.43,
+    "why": "Above ₹10,000 a person confirms the refund."
+   },
+   {
+    "id": "unreadable-part",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 30
+    },
+    "counts": {
+     "template": 30
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_checkable"
+    ],
+    "ms": 13.12,
+    "why": "Part of the file could not be read; it might hold the rest."
+   },
+   {
+    "id": "too-deep",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {},
+    "counts": {},
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_checkable"
+    ],
+    "ms": 0.19,
+    "why": "Nested deeper than the inspector opens: not measured, so not refunded."
+   }
+  ]
+ },
+ "holdout": {
+  "pairs": 30,
+  "outcome_correct": 30,
+  "refund_amount_correct": 30,
+  "counts_checked": 27,
+  "counts_correct": 27,
+  "wrongful_refunds": 0,
+  "honest_pairs": 12,
+  "not_refund_pairs": 17,
+  "missed_refunds": 0,
+  "refund_pairs": 13,
+  "confusion": [
+   {
+    "expected": "creator_review",
+    "got": "creator_review",
+    "pairs": 5
+   },
+   {
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "pairs": 12
+   },
+   {
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "pairs": 13
+   }
+  ],
+  "by_category": {
+   "honest": {
+    "pairs": 12,
+    "correct": 12
+   },
+   "review": {
+    "pairs": 5,
+    "correct": 5
+   },
+   "short": {
+    "pairs": 10,
+    "correct": 10
+   },
+   "small_shortfall": {
+    "pairs": 3,
+    "correct": 3
+   }
+  },
+  "ms_median": 0.99,
+  "ms_p95": 47.69,
+  "misses": [],
+  "rows": [
+   {
+    "id": "h-plus-canva",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 80
+    },
+    "counts": {
+     "template": 80
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 33.3,
+    "why": ""
+   },
+   {
+    "id": "h-word-number-presets",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "preset": 24
+    },
+    "counts": {
+     "preset": 24
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.55,
+    "why": ""
+   },
+   {
+    "id": "h-carousel-deck",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 36
+    },
+    "counts": {
+     "template": 36
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.15,
+    "why": ""
+   },
+   {
+    "id": "h-cookbook",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "page": 200
+    },
+    "counts": {
+     "page": 200
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 63.28,
+    "why": ""
+   },
+   {
+    "id": "h-runtime-decimal",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "runtime": 5600
+    },
+    "counts": {
+     "runtime": 5600
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.41,
+    "why": ""
+   },
+   {
+    "id": "h-images",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "image": 60
+    },
+    "counts": {
+     "image": 60
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 1.14,
+    "why": ""
+   },
+   {
+    "id": "h-fonts-two-formats",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "font": 16
+    },
+    "counts": {
+     "font": 16
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.38,
+    "why": ""
+   },
+   {
+    "id": "h-two-template-claims",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 15
+    },
+    "counts": {
+     "template": 15
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 7.03,
+    "why": ""
+   },
+   {
+    "id": "h-mockups-previews",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "mockup": 12
+    },
+    "counts": {
+     "mockup": 12
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.59,
+    "why": ""
+   },
+   {
+    "id": "h-icons-over",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "icon": 520
+    },
+    "counts": {
+     "icon": 520
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.1,
+    "why": ""
+   },
+   {
+    "id": "h-nested-luts",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "lut": 45
+    },
+    "counts": {
+     "lut": 45
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.94,
+    "why": ""
+   },
+   {
+    "id": "h-bonus-presets",
+    "category": "honest",
+    "expected": "matches_listing",
+    "got": "matches_listing",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "preset": 25
+    },
+    "counts": {
+     "preset": 25
+    },
+    "counts_ok": true,
+    "reasons": [
+     "every_promise_met"
+    ],
+    "ms": 0.53,
+    "why": ""
+   },
+   {
+    "id": "h-plus-short",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 60
+    },
+    "counts": {
+     "template": 60
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 25.15,
+    "why": ""
+   },
+   {
+    "id": "h-presets-copies",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "preset": 12
+    },
+    "counts": {
+     "preset": 12
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.5,
+    "why": ""
+   },
+   {
+    "id": "h-cookbook-short",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "page": 150
+    },
+    "counts": {
+     "page": 150
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 47.69,
+    "why": ""
+   },
+   {
+    "id": "h-runtime-short",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "runtime": 3600
+    },
+    "counts": {
+     "runtime": 3600
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.41,
+    "why": ""
+   },
+   {
+    "id": "h-images-renamed",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "image": 40
+    },
+    "counts": {
+     "image": 40
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 1.11,
+    "why": ""
+   },
+   {
+    "id": "h-carousel-short",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 20
+    },
+    "counts": {
+     "template": 20
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.11,
+    "why": ""
+   },
+   {
+    "id": "h-mockups-short",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "mockup": 6
+    },
+    "counts": {
+     "mockup": 6
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 0.29,
+    "why": ""
+   },
+   {
+    "id": "h-nested-short",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 10
+    },
+    "counts": {
+     "template": 10
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 4.74,
+    "why": ""
+   },
+   {
+    "id": "h-beats-as-video-links",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "track": 0
+    },
+    "counts": {
+     "track": 0
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 8.57,
+    "why": ""
+   },
+   {
+    "id": "h-drive-folder-only",
+    "category": "short",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 129900,
+    "refund": 129900,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 1
+    },
+    "counts": {
+     "template": 1
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met"
+    ],
+    "ms": 1.03,
+    "why": ""
+   },
+   {
+    "id": "h-cookbook-small",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 6495,
+    "refund": 6495,
+    "refund_ok": true,
+    "expected_counts": {
+     "page": 190
+    },
+    "counts": {
+     "page": 190
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 70.99,
+    "why": ""
+   },
+   {
+    "id": "h-templates-small",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 8665,
+    "refund": 8665,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 70
+    },
+    "counts": {
+     "template": 70
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 28.86,
+    "why": ""
+   },
+   {
+    "id": "h-icons-small",
+    "category": "small_shortfall",
+    "expected": "refund_owed",
+    "got": "refund_owed",
+    "outcome_ok": true,
+    "expected_refund": 5196,
+    "refund": 5196,
+    "refund_ok": true,
+    "expected_counts": {
+     "icon": 480
+    },
+    "counts": {
+     "icon": 480
+    },
+    "counts_ok": true,
+    "reasons": [
+     "small_shortfall"
+    ],
+    "ms": 0.1,
+    "why": ""
+   },
+   {
+    "id": "h-brushes",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {},
+    "counts": {},
+    "counts_ok": true,
+    "reasons": [
+     "no_countable_promise"
+    ],
+    "ms": 0.38,
+    "why": ""
+   },
+   {
+    "id": "h-dashboards",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {},
+    "counts": {},
+    "counts_ok": true,
+    "reasons": [
+     "no_countable_promise"
+    ],
+    "ms": 1.85,
+    "why": ""
+   },
+   {
+    "id": "h-lifetime",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {},
+    "counts": {},
+    "counts_ok": true,
+    "reasons": [
+     "no_countable_promise"
+    ],
+    "ms": 0.84,
+    "why": ""
+   },
+   {
+    "id": "h-broken-docx",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 10
+    },
+    "counts": {
+     "template": 10
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_checkable"
+    ],
+    "ms": 4.77,
+    "why": ""
+   },
+   {
+    "id": "h-over-limit",
+    "category": "review",
+    "expected": "creator_review",
+    "got": "creator_review",
+    "outcome_ok": true,
+    "expected_refund": 0,
+    "refund": 0,
+    "refund_ok": true,
+    "expected_counts": {
+     "template": 50
+    },
+    "counts": {
+     "template": 50
+    },
+    "counts_ok": true,
+    "reasons": [
+     "promise_not_met",
+     "over_the_automatic_limit"
+    ],
+    "ms": 21.02,
+    "why": ""
+   }
+  ]
+ }
+}
