@@ -1,17 +1,15 @@
 # Limitations
 
-- **Test mode only.** The service refuses live Stripe keys.
-- **Dispute results are a Stripe test-mode simulated outcome.** Test mode closes a dispute as won because we send the text `winning_evidence`. We claim that a packet is built and submitted. We claim nothing about what a bank would decide.
-- **No real buyers.** Shops, sales and the 100-sale payout example are invented.
-- **Measured on one laptop with a local Stripe simulator.** See [RESULTS.md](../evals/RESULTS.md). Speed and load are not from the hosted site.
-- **The AI parts were not measured with a live model yet.** The injection test uses a reader the attacker fully controls, which is harder than a real model. Real drafts show "not run" in the results until a model key is set.
-- **The claim verifier drops true sentences too.** In our test set it kept 0 of 93 false sentences and 28 of 36 true ones ([script](../evals/grounding.py)). It was rewritten after its first version failed on this set, so this is a guard and not a blind test.
-- **The verifier reads English only.**
-- **A fingerprint is a label, not a lock.** A determined person can strip it from a PDF.
-- **An opened link is not a read file.** It shows that a link only the buyer received was used.
-- **Not listed inside ChatGPT or Gemini.** Any MCP client can connect. UCP checkout is limited to select merchants, so we publish the UCP profile only.
-- **AP2 covers one mandate type.** A person present, one checkout. Longer mandate chains are refused.
-- **Passkeys prove a device, not a name.**
-- **One process holds rate limits.** More API processes would need a shared store.
-- **Connect test accounts are in the United States.** Stripe limits cross-border Connect payouts for platforms in India.
-- **The packet goes out in one go.** Stripe takes one submission, so a late fact cannot be added.
+- **Test mode only.** Settings refuse any Razorpay key that is not `rzp_test_`. No real money moves.
+- **The simulator is not Razorpay.** Without keys, a local simulator with Razorpay's request, response and webhook shapes runs inside the API. It keeps its state in memory, so a restart forgets simulated payments, and the job worker must share its process. Every page that shows its payments says "Razorpay simulator".
+- **Route in test mode is not proven on our side.** The Route path (transfer on hold, extend, reverse, refund) is built against Razorpay's documented API and tested against the simulator. It has not yet run against a real Razorpay test account, which only the account owner can create. A platform below Route's turnover threshold cannot use Route at all; then the hold lives in CounterSign's ledger and the same rules apply.
+- **Only countable promises are decided.** Counts, pages, slides, rows, files and playing time. "Premium", "beginner friendly" or "high quality" always go to the creator. So do listings with no countable promise.
+- **Runtime comes from the file's own header.** A video whose header claims ten hours is believed. Decoding every frame would be slow and is not done.
+- **A link is counted, not opened.** A PDF of 50 distinct Canva links counts as 50 templates even if a link is broken. Checking each link would need network calls to third parties.
+- **English listings.** The listing reader knows English number words, Indian digit grouping (1,00,000) and common product nouns. Listings in other languages find no promise and go to the creator.
+- **The evaluation sets are ours.** Every pair and sentence was written by us, in real file formats. Real creator uploads will hold layouts and formats these sets do not. The development set guided the reader; the held-out set is the honest number. See [RESULTS.md](../evals/RESULTS.md).
+- **No model was measured.** The model path (proposals that code re-reads, and a checked writer) is built and tested with fakes and a hostile fake. Results with a real model are not claimed.
+- **Measured on one laptop.** Latency in [RESULTS.md](../evals/RESULTS.md) is in-process with the simulator. Razorpay test mode and a hosted database add network time.
+- **Not legal advice.** The rule follows the plain reading of the E-Commerce Rules, 2020, Rule 6(3), for countable promises. It is not a legal opinion, and a platform should check its own position.
+- **Invented stores.** Creators, products and sales are made up. Zyrelyx is the example platform; CounterSign is not affiliated with it or with Razorpay.
+- **One process holds rate limits.**
