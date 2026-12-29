@@ -26,10 +26,14 @@ PRICE = 149_900
 
 
 def sale(
-    *, refunded: int = 0, days: float = 1, payout: PayoutState = PayoutState.HELD
+    *,
+    refunded: int = 0,
+    days: float = 1,
+    payout: PayoutState = PayoutState.HELD,
+    paid: int = PRICE,
 ) -> SaleFacts:
     return SaleFacts(
-        paid=Trusted(PRICE, TrustedSource.RAZORPAY),
+        paid=Trusted(paid, TrustedSource.RAZORPAY),
         refunded=Trusted(refunded, TrustedSource.RAZORPAY),
         paid_at=Trusted(PAID_AT, TrustedSource.RAZORPAY),
         reported_at=Trusted(PAID_AT + timedelta(days=days), TrustedSource.LEDGER),
@@ -129,6 +133,21 @@ def test_gates_send_a_refund_to_a_person(facts: dict[str, object], gate: Reason)
     assert result.reasons == (Reason.SHORTFALL, gate)
     assert result.refund == 0
     assert result.proposed_refund == PRICE
+
+
+def test_a_sale_above_the_limit_goes_to_a_person_even_for_a_small_gap() -> None:
+    # The limit is on the price, so 49 of 50 is reviewed just like 12 of 50.
+    for delivered in (12, 49):
+        result = verdict("50 Canva Templates", canva(delivered), "a.pdf", paid=1_000_100)
+        assert result.outcome is Outcome.REVIEW
+        assert Reason.OVER_LIMIT in result.reasons
+        assert result.refund == 0
+        assert result.proposed_refund > 0
+
+
+def test_an_honest_sale_above_the_limit_stays_final() -> None:
+    result = verdict("50 Canva Templates", canva(50), "a.pdf", paid=1_000_100)
+    assert result.outcome is Outcome.FINAL
 
 
 def test_nothing_left_to_refund() -> None:

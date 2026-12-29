@@ -22,7 +22,7 @@ const OUTCOMES = [
     "The creator decides, with the evidence in front of them.",
   ],
   [
-    "Over ₹10,000, after 7 days, or payout already released",
+    "A sale over ₹10,000, a report after 7 days, or a payout already released",
     "The creator decides. The rule's proposed amount is shown.",
   ],
 ];

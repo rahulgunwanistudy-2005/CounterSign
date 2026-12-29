@@ -68,7 +68,8 @@ class VerdictPolicy:
     small_shortfall_bps: int = 1000
     # Playing time is measured from headers and rounded, so allow a little slack.
     runtime_tolerance_bps: int = 300
-    # Refunds above this go to the creator first (₹10,000).
+    # On a sale above this price (₹10,000) any refund goes to the creator first. It is the price,
+    # not the refund, so delivering more can never turn a person's review into an automatic refund.
     auto_limit: int = 1_000_000
     # Reports inside the protected hold are decided automatically.
     report_window: timedelta = timedelta(days=7)
@@ -192,6 +193,6 @@ def _gates(sale: SaleFacts, rules: VerdictPolicy, amount: int) -> tuple[Reason, 
         gates.append(Reason.OUTSIDE_WINDOW)
     if sale.payout.value is PayoutState.RELEASED:
         gates.append(Reason.AFTER_RELEASE)
-    if amount > rules.auto_limit:
+    if amount > 0 and sale.paid.value > rules.auto_limit:
         gates.append(Reason.OVER_LIMIT)
     return tuple(gates)
