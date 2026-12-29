@@ -1,6 +1,6 @@
 # 8. The demo dispute is a second purchase
 
-**Status:** accepted
+**Status:** superseded by [ADR 13](0013-the-listing-decides.md) on Dec 29, 2026. Kept as a record of the earlier design.
 
 **Problem.** Stripe's dispute test card opens the dispute right after payment, before a person could sign.
 

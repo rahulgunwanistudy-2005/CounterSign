@@ -1,6 +1,6 @@
 # 4. Charge between two transactions
 
-**Status:** accepted
+**Status:** superseded by [ADR 13](0013-the-listing-decides.md) on Dec 29, 2026. Kept as a record of the earlier design.
 
 **Problem.** A charge cannot be part of a database transaction.
 

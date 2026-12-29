@@ -1,6 +1,6 @@
 # 6. The claim verifier lists allowed words, not banned ones
 
-**Status:** accepted, replaced an earlier version on Dec 2
+**Status:** superseded by [ADR 13](0013-the-listing-decides.md) on Dec 29, 2026. Kept as a record of the earlier design.
 
 **Problem.** Version one banned words such as "admitted". Our own test set showed it kept 18 of 62 false sentences, because there are always more words.
 
