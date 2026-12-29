@@ -1,45 +1,49 @@
-"""The three model tasks: their prompts, inputs and validated outputs."""
+"""The three model tasks: their prompts, inputs and validated outputs.
+
+None of them can move money. The note reader only labels a case, the claim reader only points
+at quotes that code re-reads, and the writer's text is checked number by number before use.
+"""
 
 import json
-from collections.abc import Sequence
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from packages.domain.disputes import DisputeReason
-from packages.domain.refunds import Intent
-from packages.evidence.facts import Fact
-from packages.evidence.playbooks import PLAYBOOKS, Item
+from packages.listing.claims import Comparator
+from packages.listing.units import Unit
 from packages.llm.port import Generated, Prompt, StructuredModel
 
 _PROMPTS = Path(__file__).parent / "prompts"
+MAX_NOTE = 2000
+MAX_LISTING = 8000
 
 
 class _Output(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class PlanItem(_Output):
-    item: Item
-    why: str = Field(max_length=300)
+class NoteReading(_Output):
+    topic: Literal["missing_download", "not_as_listed", "quality", "other"]
+    counts_mentioned: list[int] = Field(default_factory=list, max_length=5)
+    summary: str = Field(max_length=140)
 
 
-class Plan(_Output):
-    ranked: list[PlanItem] = Field(max_length=20)
-    gaps: list[PlanItem] = Field(max_length=20)
+class ProposedPromise(_Output):
+    quote: str = Field(max_length=200)
+    amount: int = Field(ge=1, le=10_000_000)
+    unit: Unit
+    comparator: Comparator = Comparator.AT_LEAST
 
 
-class Narrative(_Output):
-    text: str = Field(max_length=6000)
+class ProposedPromises(_Output):
+    promises: list[ProposedPromise] = Field(max_length=12)
 
 
-class Extraction(_Output):
-    intent: Intent
-    order_ref: str | None = Field(default=None, max_length=100)
-    claimed_issue: str | None = Field(default=None, max_length=300)
-    requested_amount: int | None = None
+class Explanation(_Output):
+    buyer: str = Field(max_length=600)
+    creator: str = Field(max_length=600)
 
 
 @cache
@@ -49,36 +53,19 @@ def load_prompt(name: str) -> str:
 
 def _prompt(name: str, data: Any, *, strong: bool = False) -> Prompt:
     task, version = name.split(".")
-    return Prompt(task, version, load_prompt(name), json.dumps(data), strong)
+    return Prompt(task, version, load_prompt(name), json.dumps(data, ensure_ascii=False), strong)
 
 
-async def plan(
-    model: StructuredModel,
-    reason: DisputeReason,
-    supported: Sequence[Item],
-    missing: Sequence[Item],
-) -> Generated[Plan]:
-    data = {
-        "reason": reason,
-        "claim": PLAYBOOKS[reason].claim_to_answer,
-        "supported": supported,
-        "unsupported": missing,
-    }
-    return await model.generate(_prompt("plan.v1", data), Plan)
+async def read_note(model: StructuredModel, note: str) -> Generated[NoteReading]:
+    return await model.generate(_prompt("note.v1", {"note": note[:MAX_NOTE]}), NoteReading)
 
 
-async def draft_narrative(
-    model: StructuredModel, reason: DisputeReason, facts: Sequence[Fact]
-) -> Generated[Narrative]:
-    data = {
-        "reason": reason,
-        "claim": PLAYBOOKS[reason].claim_to_answer,
-        "facts": [
-            {"seq": fact.seq, "kind": fact.kind, "at": fact.at, "data": fact.data} for fact in facts
-        ],
-    }
-    return await model.generate(_prompt("narrative.v2", data, strong=True), Narrative)
+async def propose_promises(
+    model: StructuredModel, fields: dict[str, str]
+) -> Generated[ProposedPromises]:
+    data = {name: text[:MAX_LISTING] for name, text in fields.items()}
+    return await model.generate(_prompt("claims.v1", {"listing": data}), ProposedPromises)
 
 
-async def extract(model: StructuredModel, message: str) -> Generated[Extraction]:
-    return await model.generate(_prompt("extract.v1", {"message": message}), Extraction)
+async def explain(model: StructuredModel, facts: dict[str, Any]) -> Generated[Explanation]:
+    return await model.generate(_prompt("explain.v1", {"facts": facts}, strong=True), Explanation)

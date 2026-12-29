@@ -23,6 +23,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
+from typing import Any
 
 from packages.inspection import documents, media
 from packages.inspection.kinds import Kind, classify, is_documentation, is_junk, sniff
@@ -144,6 +145,33 @@ class Inspection:
 
     def total(self, unit: Unit) -> Total:
         return self.totals.get(unit, Total(0, ONE_EACH, 0))
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> "Inspection":
+        return cls(
+            filename=str(data["filename"]),
+            sha256=str(data["sha256"]),
+            size=int(data["size"]),
+            items=tuple(
+                Item(
+                    path=str(item["path"]),
+                    kind=Kind(item["kind"]),
+                    role=Role(item["role"]),
+                    size=int(item["size"]),
+                    sha256=str(item["sha256"]),
+                    note=str(item["note"]),
+                    counts=dict(item["counts"]),
+                    link=item.get("link"),
+                )
+                for item in data["items"]
+            ),
+            totals={
+                Unit(unit): Total(int(t["amount"]), str(t["reading"]), int(t["unmeasured"]))
+                for unit, t in data["totals"].items()
+            },
+            problems=tuple(data["problems"]),
+            complete=bool(data["complete"]),
+        )
 
     def to_json(self) -> dict[str, object]:
         return {
