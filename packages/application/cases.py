@@ -60,6 +60,12 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "settle": ("decide",),
 }
 STEPS = (*FIRST, "decide", "explain", "settle")
+TOPICS = {
+    "not_as_listed": "a file that does not match the listing",
+    "missing_download": "a missing or broken download",
+    "quality": "a complaint about quality",
+    "other": "something else",
+}
 MAX_NOTE = 2000
 INSPECT_SECONDS = 60
 
@@ -270,10 +276,10 @@ async def _note(app: App, case_id: str) -> StepResult:
     async def apply(_: AsyncSession, row: Case) -> None:
         row.note_reading = reading.to_json()
 
-    topic = reading.topic.replace("_", " ")
+    topic = TOPICS.get(reading.topic, "something else")
     said = f" They mention {', '.join(map(str, reading.counts))}." if reading.counts else ""
     return StepResult(
-        summary=f"Reads the note as {topic}.{said} The note is shown, never used to decide.",
+        summary=f"Reads the note as {topic}.{said}",
         detail={"worker": reading.worker.to_json()},
         entry=(
             EntryKind.CASE_NOTE_READ,
