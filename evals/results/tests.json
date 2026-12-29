@@ -1,20 +1,20 @@
 {
  "meta": {
-  "measured_at": "2026-12-29T08:41:00+00:00",
-  "commit": "d7abab7",
+  "measured_at": "2026-12-29T08:57:24+00:00",
+  "commit": "61200d1",
   "python": "3.12.11",
   "machine": "Darwin arm64, 8 cores",
   "command": "uv run python -m evals tests"
  },
  "suite": {
-  "passed": 158,
+  "passed": 168,
   "failed": 0,
-  "summary": "158 passed in 9.64s"
+  "summary": "168 passed in 12.10s"
  },
  "properties": {
   "passed": 12,
   "failed": 0,
-  "summary": "12 passed in 19.10s",
+  "summary": "12 passed in 19.20s",
   "properties": 12,
   "max_examples": 1000
  }
