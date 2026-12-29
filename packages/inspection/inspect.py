@@ -53,6 +53,7 @@ class Role(StrEnum):
 
 # Readings: different ways to count one unit. The total is the largest reading.
 TEMPLATE_FILES = "template files and template links"
+TEMPLATE_PAGES = "pages and slides of Word and PowerPoint templates"
 PDF_FILES = "PDF files"
 PDF_PAGES = "PDF and document pages"
 SLIDES = "slides in presentations"
@@ -364,12 +365,15 @@ def _measure(item: Item, content: bytes, state: _State) -> None:
         item.add(Unit.TEMPLATE, TEMPLATE_FILES, 1)
         if facts_office.slides is not None:
             item.add(Unit.SLIDE, SLIDES, facts_office.slides)
+            # One deck often holds one design per slide, so this reading is kinder to the creator.
+            item.add(Unit.TEMPLATE, TEMPLATE_PAGES, facts_office.slides)
             item.note = _plural(facts_office.slides, "slide")
         if kind is Kind.DOCX:
             if facts_office.pages is None:
                 state.unmeasured[Unit.PAGE] += 1
             else:
                 item.add(Unit.PAGE, PDF_PAGES, facts_office.pages)
+                item.add(Unit.TEMPLATE, TEMPLATE_PAGES, facts_office.pages)
                 item.note = _plural(facts_office.pages, "page")
         if facts_office.rows is not None:
             item.add(Unit.ROW, ONE_EACH, facts_office.rows)

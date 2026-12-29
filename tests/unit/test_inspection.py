@@ -83,7 +83,8 @@ def test_slides_pages_and_rows() -> None:
     assert result.total(Unit.SLIDE).amount == 24
     assert result.total(Unit.PAGE).amount == 30
     assert result.total(Unit.ROW).amount == 250
-    assert result.total(Unit.TEMPLATE).amount == 2
+    # One design per page or slide is the reading kinder to the creator: 24 slides and 30 pages.
+    assert result.total(Unit.TEMPLATE).amount == 54
 
 
 def test_svg_sprites_count_each_icon() -> None:

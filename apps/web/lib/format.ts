@@ -57,16 +57,16 @@ export const STATUS: Record<
 };
 
 export const REASONS: Record<string, string> = {
-  all_met: "Every promise is met",
-  shortfall: "A promise is not met",
+  every_promise_met: "Every promise is met",
+  promise_not_met: "A promise is not met",
   small_shortfall: "A promise is slightly short",
-  not_delivered: "Nothing usable was delivered",
-  no_claims: "The listing makes no countable promise",
-  not_checkable: "Part of the file could not be measured",
-  model_reading_only: "Only a model read this promise",
-  over_limit: "Above the automatic refund limit",
-  outside_window: "Reported after the 7-day window",
-  after_release: "The payout was already released",
+  nothing_delivered: "Nothing usable was delivered",
+  no_countable_promise: "The listing makes no countable promise",
+  promise_not_checkable: "Part of the file could not be measured",
+  shortfall_needs_a_person: "Only a model read the promise that is short",
+  over_the_automatic_limit: "Above the automatic refund limit",
+  reported_after_the_window: "Reported after the 7-day window",
+  payout_already_released: "The payout was already released",
   already_refunded: "Already refunded",
 };
 

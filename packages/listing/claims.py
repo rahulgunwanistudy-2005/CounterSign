@@ -110,7 +110,47 @@ class _Token:
 _TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?[kK]?\+?|[^\W\d_][\w'’\-]*|[^\s\w]")
 _NUMBER = re.compile(r"^(\d{1,3}(?:,\d{2,3})+|\d+)(\.\d+)?([kK])?(\+)?$")
 _CURRENCY = frozenset({"₹", "$", "€", "£", "rs", "inr", "usd", "rupees"})
-_RATIO = frozenset({":", "/", "x", "×", "-", "–", "*"})
+_RATIO = frozenset({"x", "×", "*"})
+# These join numbers only when they touch them: "16:9", "1/2", "3-5". "Bundle: 12" is a count.
+_TOUCHING_RATIO = frozenset({":", "/", "-", "–"})
+# Words that may sit between a number and its noun without a meaning of their own.
+_MAX_ADJECTIVES = 2
+_ADJECTIVE = re.compile(r"[a-z][a-z'-]+")
+_NOT_ADJECTIVES = frozenset(
+    {
+        "to",
+        "or",
+        "than",
+        "from",
+        "by",
+        "at",
+        "on",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "per",
+        "each",
+        "every",
+        "not",
+        "no",
+        "without",
+        "only",
+        "more",
+        "less",
+        "fewer",
+        "times",
+        "days",
+        "weeks",
+        "months",
+        "years",
+        "hours",
+        "minutes",
+        "people",
+        "customers",
+    }
+)
 _UP_TO = (("up", "to"), ("upto",), ("max",), ("maximum",))
 _AT_LEAST = (("at", "least"), ("more", "than"), ("over",), ("minimum",), ("min",), ("atleast",))
 _ABOUT = (
@@ -275,6 +315,8 @@ def _claim_from(
     after = tokens[number.last + 1].lower if number.last + 1 < len(tokens) else ""
     if before in _CURRENCY or before in _RATIO or after in _RATIO or after == "%":
         return None
+    if _touching_ratio(tokens, number):
+        return None
     if _is_year(number, first) or _ends_with(tokens, number.first, _UP_TO):
         return None
     if number.value <= 0 or number.value > _MAX_AMOUNT:
@@ -294,6 +336,14 @@ def _claim_from(
 
     j = number.last + 1
     if j < len(tokens) and _starts_with(tokens, j, (("+",), ("plus",))):
+        j += 1
+    elif (
+        j + 1 < len(tokens)
+        and tokens[j].text in ("-", "–")
+        and tokens[j].start == tokens[j - 1].end
+        and tokens[j + 1].start == tokens[j].end
+    ):
+        # "120-page workbook", "30-slide deck"
         j += 1
 
     seconds = _runtime_at(tokens, j)
@@ -315,6 +365,7 @@ def _claim_from(
         return _make(field, text, tokens, Unit.RUNTIME, amount, comparator, start_token, last)
 
     fillers = 0
+    adjectives = 0
     while j < len(tokens):
         noun = _noun_at(tokens, j)
         if noun is not None:
@@ -327,11 +378,45 @@ def _claim_from(
             if after_words & _DISTRIBUTIVE or {"not", "included"} <= after_words:
                 return None
             return _make(field, text, tokens, unit, amount, comparator, start_token, last)
-        if tokens[j].lower not in FILLERS or fillers >= _MAX_FILLERS:
+        word = tokens[j].lower
+        if word in FILLERS and fillers < _MAX_FILLERS:
+            fillers += 1
+        elif (
+            adjectives < _MAX_ADJECTIVES
+            and _ADJECTIVE.fullmatch(word)
+            and word not in _NOT_ADJECTIVES
+            and read_number(tokens, j) is None
+        ):
+            # "52 weekly pages", "1,200 line icons", "a dozen display fonts"
+            adjectives += 1
+        else:
             return None
-        fillers += 1
         j += 1
     return None
+
+
+def _touching_ratio(tokens: list[_Token], number: _Number) -> bool:
+    """True for the numbers in "16:9", "1/2" or "3-5", where the sign touches a number."""
+    first, last = number.first, number.last
+    if first >= 2:
+        sign, other = tokens[first - 1], tokens[first - 2]
+        if (
+            sign.text in _TOUCHING_RATIO
+            and sign.end == tokens[first].start
+            and other.end == sign.start
+            and _NUMBER.match(other.text)
+        ):
+            return True
+    if last + 2 < len(tokens):
+        sign, other = tokens[last + 1], tokens[last + 2]
+        if (
+            sign.text in _TOUCHING_RATIO
+            and sign.start == tokens[last].end
+            and other.start == sign.end
+            and _NUMBER.match(other.text)
+        ):
+            return True
+    return False
 
 
 def _window_before(text: str, tokens: list[_Token], first: int, size: int = 4) -> set[str]:

@@ -25,7 +25,15 @@ def one(text: str) -> tuple[Unit, int, Comparator] | None:
         ("Fifty cinematic LUTs", (Unit.LUT, 50, Comparator.AT_LEAST)),
         ("twenty-five Lightroom presets", (Unit.PRESET, 25, Comparator.AT_LEAST)),
         ("a dozen mockups", (Unit.MOCKUP, 12, Comparator.AT_LEAST)),
-        ("1,00,000 verified leads", None),  # "verified" is not a filler word
+        ("1,00,000 verified leads", (Unit.ROW, 100_000, Comparator.AT_LEAST)),
+        ("52 weekly pages", (Unit.PAGE, 52, Comparator.AT_LEAST)),
+        ("a dozen display fonts", (Unit.FONT, 12, Comparator.AT_LEAST)),
+        ("Planner Bundle: 12 templates", (Unit.TEMPLATE, 12, Comparator.AT_LEAST)),
+        ("120-page workbook", (Unit.PAGE, 120, Comparator.AT_LEAST)),
+        ("16:9 slides", None),
+        ("3-5 templates a week", None),
+        ("100 happy customers love these templates", None),
+        ("Trusted by 2,000 designers. Fonts included.", None),
         ("1,00,000 leads", (Unit.ROW, 100_000, Comparator.AT_LEAST)),
         ("10K+ contacts", (Unit.ROW, 10_000, Comparator.AT_LEAST)),
         ("12 video lessons", (Unit.VIDEO, 12, Comparator.AT_LEAST)),
@@ -108,7 +116,7 @@ def test_describe() -> None:
 
 
 FIELDS = {
-    "description": "This bundle has fifty premium layouts, 40 stunning designs and 30 brand kits.",
+    "description": "This bundle has fifty premium layouts, 40 wedding invitations and 30 brand kits.",
     "highlight.0": "Each template uses 2 fonts",
 }
 
@@ -125,7 +133,7 @@ def test_a_model_quote_the_rules_can_read_is_as_strong_as_a_rule() -> None:
 
 
 def test_words_the_rules_do_not_know_need_a_person() -> None:
-    result = ground(proposal("40 stunning designs", 40, Unit.TEMPLATE), FIELDS)
+    result = ground(proposal("40 wedding invitations", 40, Unit.TEMPLATE), FIELDS)
     assert result.claim is not None
     assert result.claim.origin is Origin.MODEL_MAPPED
 
