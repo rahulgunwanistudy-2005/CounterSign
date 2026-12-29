@@ -141,8 +141,9 @@ export default function Home() {
             a promise that only a model found can never trigger a refund by itself.
           </p>
           <p>
-            When a count could be read more than one way, the reading kinder to the creator wins.
-            On a sale above ₹10,000, after the 7-day window, or once the payout is released, a person decides.
+            When a count could be read more than one way, the reading kinder to the creator wins. On
+            a sale above ₹10,000, after the 7-day window, or once the payout is released, a person
+            decides.
           </p>
         </div>
         <div className="stack">
