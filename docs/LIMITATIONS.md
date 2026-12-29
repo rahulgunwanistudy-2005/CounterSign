@@ -1,7 +1,7 @@
 # Limitations
 
 - **Test mode only.** Settings refuse any Razorpay key that is not `rzp_test_`. No real money moves.
-- **The simulator is not Razorpay.** Without keys, a local simulator with Razorpay's request, response and webhook shapes runs inside the API. It keeps its state in memory, so a restart forgets simulated payments, and the job worker must share its process. Every page that shows its payments says "Razorpay simulator".
+- **The simulator is not Razorpay.** Without keys, a local simulator with Razorpay's request, response and webhook shapes runs inside the API. It saves its state to Postgres, so restarts are safe, but the job worker must share its process. Every page that shows its payments says "Razorpay simulator".
 - **Route in test mode is not proven on our side.** The Route path (transfer on hold, extend, reverse, refund) is built against Razorpay's documented API and tested against the simulator. It has not yet run against a real Razorpay test account, which only the account owner can create. A platform below Route's turnover threshold cannot use Route at all; then the hold lives in CounterSign's ledger and the same rules apply.
 - **Only countable promises are decided.** Counts, pages, slides, rows, files and playing time. "Premium", "beginner friendly" or "high quality" always go to the creator. So do listings with no countable promise.
 - **Runtime comes from the file's own header.** A video whose header claims ten hours is believed. Decoding every frame would be slow and is not done.

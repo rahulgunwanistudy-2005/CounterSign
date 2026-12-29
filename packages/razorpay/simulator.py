@@ -8,6 +8,9 @@ says "Razorpay simulator".
 
 It is not a full Razorpay. It does not model settlements, disputes or payment methods beyond a
 test UPI ID that succeeds (success@razorpay) or fails (failure@razorpay).
+
+With a StateStore it loads its orders, payments, transfers, refunds and reversals once and saves
+them after every call, so a restart, or a seed run in another process, does not forget them.
 """
 
 import asyncio
@@ -17,7 +20,7 @@ import secrets
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -41,6 +44,14 @@ def _error(status: int, description: str, code: str = "BAD_REQUEST_ERROR") -> JS
     return JSONResponse({"error": {"code": code, "description": description}}, status)
 
 
+class StateStore(Protocol):
+    async def load(self) -> dict[str, Any] | None: ...
+    async def save(self, state: dict[str, Any]) -> None: ...
+
+
+_KEPT = ("orders", "payments", "transfers", "refunds", "reversals")
+
+
 class SimulatedDecline(Exception):
     """The simulated payment sheet refused the payment."""
 
@@ -57,9 +68,15 @@ class _State:
 
 
 class Simulator:
-    def __init__(self, now: Callable[[], datetime] | None = None) -> None:
+    def __init__(
+        self, now: Callable[[], datetime] | None = None, store: StateStore | None = None
+    ) -> None:
         self.state = _State()
         self.now = now or (lambda: datetime.now(UTC))
+        self.store = store
+        self._loaded = store is None
+        self._load_lock = asyncio.Lock()
+        self._save_lock = asyncio.Lock()
         self.webhook_sink: WebhookSink | None = None
         self._deliveries: set[asyncio.Task[None]] = set()
         self.api = self._build_api()
@@ -70,6 +87,26 @@ class Simulator:
 
     def _ts(self) -> int:
         return int(self.now().timestamp())
+
+    async def load(self) -> None:
+        """Read the saved state once, before the first call that needs it."""
+        if self._loaded or self.store is None:
+            return
+        async with self._load_lock:
+            if self._loaded:
+                return
+            saved = await self.store.load() or {}
+            for name in _KEPT:
+                getattr(self.state, name).update(saved.get(name, {}))
+            self._loaded = True
+
+    async def save(self) -> None:
+        if self.store is None:
+            return
+        # The snapshot is taken inside the lock, so the last write is always the newest state.
+        async with self._save_lock:
+            snapshot = json.loads(json.dumps({name: getattr(self.state, name) for name in _KEPT}))
+            await self.store.save(snapshot)
 
     def _build_api(self) -> FastAPI:
         api = FastAPI(title="Razorpay simulator", docs_url=None, redoc_url=None, openapi_url=None)
@@ -83,7 +120,10 @@ class Simulator:
                 if left > 0 and request.url.path.startswith(prefix):
                     state.faults[prefix] = left - 1
                     return _error(503, "Service unavailable", "SERVER_ERROR")
-            return await call_next(request)
+            await self.load()
+            response = await call_next(request)
+            await self.save()
+            return response
 
         @api.post("/v1/orders")
         async def create_order(request: Request) -> Any:
@@ -248,10 +288,13 @@ class Simulator:
         @router.post("/pay")
         async def pay(request: Request) -> Any:
             body = await request.json()
+            await self.load()
             try:
                 return self.pay(str(body.get("order_id", "")), str(body.get("vpa") or SUCCESS_VPA))
             except SimulatedDecline as exc:
                 return _error(400, str(exc), "BAD_REQUEST_ERROR")
+            finally:
+                await self.save()
 
         return router
 

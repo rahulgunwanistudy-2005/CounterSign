@@ -252,6 +252,15 @@ class LedgerCheckpoint(Base):
     signature: Mapped[str]
 
 
+class SimulatorState(Base):
+    """The Razorpay simulator's orders, payments and transfers, when no Razorpay keys are set."""
+
+    __tablename__ = "simulator_state"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    state: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
 class WebhookEvent(Base):
     __tablename__ = "webhook_event"
     id: Mapped[str] = mapped_column(primary_key=True)

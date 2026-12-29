@@ -35,6 +35,7 @@ TABLES = (
     "ledger_chain",
     "outbox",
     "webhook_event",
+    "simulator_state",
     "idempotency_record",
     "daily_counter",
     "trace_span",

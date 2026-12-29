@@ -152,7 +152,7 @@ We found no tool that checks a delivered digital file against the listing's own 
 
 ## Limitations
 
-- Test mode and invented stores only. The simulator keeps its state in memory, so a restart forgets simulated payments.
+- Test mode and invented stores only. Route has been built and tested against the simulator, not yet against a real Razorpay test account.
 - Only countable promises are decided. Quality, "premium" or "beginner friendly" always go to a person.
 - Runtime comes from a video's own header, so a forged header is believed.
 - No model was used in the measured results. The model path is built and tested with fakes.

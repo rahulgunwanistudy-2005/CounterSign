@@ -3,8 +3,11 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 import httpx
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 
 from packages.llm import providers
 from packages.llm.budget import RequestBudget
@@ -14,6 +17,7 @@ from packages.razorpay.gateway import PaymentRails, RazorpayClient
 from packages.razorpay.simulator import KEY_ID, KEY_SECRET, WEBHOOK_SECRET, Simulator
 from packages.settings import Settings
 from packages.storage.database import Sessions
+from packages.storage.models import SimulatorState
 
 
 def utc_now() -> datetime:
@@ -35,10 +39,32 @@ class App:
         return WEBHOOK_SECRET if self.simulator else self.settings.razorpay_webhook_secret
 
 
+class SimulatorStore:
+    """One row in Postgres holds the simulator's state between restarts and processes."""
+
+    def __init__(self, sessions: Sessions) -> None:
+        self.sessions = sessions
+
+    async def load(self) -> dict[str, Any] | None:
+        async with self.sessions() as db:
+            found: dict[str, Any] | None = await db.scalar(
+                select(SimulatorState.state).where(SimulatorState.id == 1)
+            )
+        return found
+
+    async def save(self, state: dict[str, Any]) -> None:
+        async with self.sessions.begin() as db:
+            await db.execute(
+                insert(SimulatorState)
+                .values(id=1, state=state)
+                .on_conflict_do_update(index_elements=["id"], set_={"state": state})
+            )
+
+
 def build_app(settings: Settings, sessions: Sessions, now: Callable[[], datetime] = utc_now) -> App:
     simulator: Simulator | None = None
     if settings.payments_are_simulated:
-        simulator = Simulator(now)
+        simulator = Simulator(now, SimulatorStore(sessions))
         rails: PaymentRails = RazorpayClient(
             KEY_ID,
             KEY_SECRET,
