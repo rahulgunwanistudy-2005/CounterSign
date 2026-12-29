@@ -1,7 +1,7 @@
 {
  "meta": {
-  "measured_at": "2026-12-29T08:33:21+00:00",
-  "commit": "abda16d",
+  "measured_at": "2026-12-29T08:40:15+00:00",
+  "commit": "d7abab7",
   "python": "3.12.11",
   "machine": "Darwin arm64, 8 cores",
   "command": "uv run python -m evals adversarial"
@@ -69,7 +69,7 @@
  "files": {
   "attacks": 7,
   "handled": 6,
-  "max_seconds": 0.449,
+  "max_seconds": 0.454,
   "max_peak_mb": 5.1,
   "rows": [
    {
@@ -80,7 +80,7 @@
      "creator_review"
     ],
     "handled": true,
-    "seconds": 0.001,
+    "seconds": 0.0,
     "peak_mb": 0.0,
     "error": null,
     "note": "The inspector stops at the size and ratio limits and does not count the file."
@@ -106,7 +106,7 @@
      "creator_review"
     ],
     "handled": true,
-    "seconds": 0.449,
+    "seconds": 0.454,
     "peak_mb": 5.1,
     "error": null,
     "note": "Past 5,000 entries the inspector gives up and a person decides."
@@ -132,7 +132,7 @@
      "refund_owed"
     ],
     "handled": true,
-    "seconds": 0.001,
+    "seconds": 0.002,
     "peak_mb": 0.1,
     "error": null,
     "note": "The fake file is not counted, so 10 of 11 is short."
@@ -145,7 +145,7 @@
      "creator_review"
     ],
     "handled": true,
-    "seconds": 0.094,
+    "seconds": 0.091,
     "peak_mb": 0.9,
     "error": null,
     "note": "An unreadable part might hold the rest, so it is not refunded automatically."
