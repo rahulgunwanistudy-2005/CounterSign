@@ -133,7 +133,8 @@ def write() -> None:
             "`infra/specimens.py`. The expected verdict, count and refund were written by hand from how the",
             "file was built, never computed by the engine. The development set (`evals/dataset.py`) was",
             "used while building the reader and inspector, so its score is optimistic. The held-out set",
-            "(`evals/holdout.py`) was written after the engine was frozen and run once.",
+            "(`evals/holdout.py`) was written after the reader and inspector were frozen at `33409ce`, and",
+            "neither has changed since its first run.",
             "",
         ]
         for label, key in (("Held-out", "holdout"), ("Development", "development")):

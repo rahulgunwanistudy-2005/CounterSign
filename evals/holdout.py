@@ -1,8 +1,9 @@
-"""Held-out pairs, written after the engine was frozen at commit 33409ce and run once.
+"""Held-out pairs, written after the listing reader and inspector were frozen at commit 33409ce.
 
 The development set in dataset.py was used while building the listing reader and inspector, so
-its score is optimistic. These pairs use different wording and file layouts, were not looked at
-during development, and their results are reported as they came out, misses included.
+its score is optimistic. These pairs use different wording and file layouts. Nothing in the reader
+or inspector has changed since their first run at 61feb38, and results are reported as they come
+out, misses included.
 """
 
 from collections.abc import Iterator
