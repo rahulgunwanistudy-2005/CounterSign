@@ -51,9 +51,11 @@ class Creator(Base):
     handle: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
     bio: Mapped[str]
-    stripe_account_id: Mapped[str | None]
-    refund_policy_text: Mapped[str]
-    refund_policy: Mapped[Json]
+    city: Mapped[str] = mapped_column(server_default="")
+    # Razorpay Route linked account. None means the hold lives in our ledger only.
+    razorpay_account: Mapped[str | None]
+    # A creator may choose to give buyers the option of a corrected file instead of a refund.
+    offers_fixes: Mapped[bool] = mapped_column(server_default="true")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -61,107 +63,84 @@ class Product(Base):
     __tablename__ = "product"
     id: Mapped[str] = mapped_column(primary_key=True)
     creator_id: Mapped[str] = mapped_column(ForeignKey("creator.id"), index=True)
-    title: Mapped[str]
-    description: Mapped[str] = mapped_column(Text)
-    unit_amount: Mapped[int]
-    currency: Mapped[str] = mapped_column(String(3))
-    asset: Mapped[bytes] = mapped_column(deferred=True)
-    filename: Mapped[str]
+    slug: Mapped[str]
+    current_version: Mapped[int]
     active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    cover: Mapped[str] = mapped_column(server_default="")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    __table_args__ = (UniqueConstraint("creator_id", "slug"),)
 
 
-class CheckoutSession(Base):
-    __tablename__ = "checkout_session"
+class ProductVersion(Base):
+    """A listing and its file, frozen together. Editing either makes a new version."""
+
+    __tablename__ = "product_version"
     id: Mapped[str] = mapped_column(primary_key=True)
-    creator_id: Mapped[str] = mapped_column(ForeignKey("creator.id"))
-    channel: Mapped[str]
-    agent_name: Mapped[str | None]
-    status: Mapped[str]
-    currency: Mapped[str] = mapped_column(String(3))
-    lines: Mapped[list[Json]]
-    buyer: Mapped[Json | None]
+    product_id: Mapped[str] = mapped_column(ForeignKey("product.id"), index=True)
+    version: Mapped[int]
+    listing: Mapped[Json]
+    listing_hash: Mapped[str]
+    filename: Mapped[str]
+    file_sha256: Mapped[str]
+    file_size: Mapped[int] = mapped_column(BigInteger)
+    file: Mapped[bytes] = mapped_column(deferred=True)
+    # A corrected file uploaded to fix one order. It never replaces the public listing.
+    fix_for_order: Mapped[str | None]
     created_at: Mapped[datetime]
-    updated_at: Mapped[datetime]
-    expires_at: Mapped[datetime]
+    __table_args__ = (UniqueConstraint("product_id", "version"),)
 
 
 class Order(Base):
     __tablename__ = "order"
     id: Mapped[str] = mapped_column(primary_key=True)
-    session_id: Mapped[str] = mapped_column(ForeignKey("checkout_session.id"), index=True)
     creator_id: Mapped[str] = mapped_column(ForeignKey("creator.id"), index=True)
-    channel: Mapped[str]
-    agent_name: Mapped[str | None]
+    product_id: Mapped[str] = mapped_column(ForeignKey("product.id"), index=True)
+    version_id: Mapped[str] = mapped_column(ForeignKey("product_version.id"))
+    listing_hash: Mapped[str]
     buyer_email: Mapped[str]
     buyer_email_hash: Mapped[str] = mapped_column(index=True)
     amount: Mapped[int]
+    fee: Mapped[int]
+    share: Mapped[int]
     refunded: Mapped[int] = mapped_column(server_default="0")
     currency: Mapped[str] = mapped_column(String(3))
-    cart: Mapped[Json]
-    cart_hash: Mapped[str]
     status: Mapped[str]
-    payment_token: Mapped[str]
-    payment_intent_id: Mapped[str | None] = mapped_column(index=True)
-    charge_id: Mapped[str | None] = mapped_column(index=True)
-    risk_level: Mapped[str] = mapped_column(server_default="unknown")
-    early_fraud_warning: Mapped[bool] = mapped_column(server_default="false")
-    decline_code: Mapped[str | None]
-    ap2: Mapped[Json | None]
+    razorpay_order: Mapped[str] = mapped_column(unique=True)
+    razorpay_payment: Mapped[str | None] = mapped_column(unique=True)
+    method: Mapped[str | None]
+    simulated: Mapped[bool]
     trace_id: Mapped[str | None]
     created_at: Mapped[datetime]
     paid_at: Mapped[datetime | None]
-    __table_args__ = (
-        # One session can be paid at most once, however many attempts were declined.
-        Index(
-            "uq_order_paid_session",
-            "session_id",
-            unique=True,
-            postgresql_where=text("status <> 'declined'"),
-        ),
-    )
 
 
-class Consent(Base):
-    __tablename__ = "consent"
-    id: Mapped[str] = mapped_column(primary_key=True)
-    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), index=True)
-    level: Mapped[int]
-    method: Mapped[str]
-    proof: Mapped[Json]
-    verified_at: Mapped[datetime]
-    __table_args__ = (UniqueConstraint("order_id", "method"),)
+class Payout(Base):
+    """The creator's share of one order and its hold, whether Route or our ledger holds it."""
 
-
-class ConsentChallenge(Base):
-    __tablename__ = "consent_challenge"
-    nonce: Mapped[bytes] = mapped_column(primary_key=True)
-    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"))
-    purpose: Mapped[str]
-    expires_at: Mapped[datetime]
-    used_at: Mapped[datetime | None]
-
-
-class Passkey(Base):
-    __tablename__ = "passkey"
-    credential_id: Mapped[str] = mapped_column(primary_key=True)
-    buyer_email_hash: Mapped[str] = mapped_column(index=True)
-    public_key: Mapped[bytes]
-    sign_count: Mapped[int] = mapped_column(BigInteger)
-    created_at: Mapped[datetime]
+    __tablename__ = "payout"
+    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), primary_key=True)
+    mode: Mapped[str]  # "route" or "ledger"
+    transfer_id: Mapped[str | None] = mapped_column(unique=True)
+    amount: Mapped[int]
+    reversed: Mapped[int] = mapped_column(server_default="0")
+    on_hold: Mapped[bool]
+    hold_until: Mapped[datetime | None] = mapped_column(index=True)
+    released_at: Mapped[datetime | None]
+    hold_reason: Mapped[str]
+    updated_at: Mapped[datetime]
 
 
 class Delivery(Base):
     __tablename__ = "delivery"
     id: Mapped[str] = mapped_column(primary_key=True)
-    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"))
-    product_id: Mapped[str] = mapped_column(ForeignKey("product.id"))
+    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), index=True)
+    version_id: Mapped[str] = mapped_column(ForeignKey("product_version.id"))
     filename: Mapped[str]
-    fingerprint: Mapped[str]
     sha256: Mapped[str]
-    content: Mapped[bytes] = mapped_column(deferred=True)
-    size: Mapped[int]
+    size: Mapped[int] = mapped_column(BigInteger)
+    # True for the delivery the buyer's report is about. A fix makes a newer delivery current.
+    current: Mapped[bool] = mapped_column(server_default="true")
     delivered_at: Mapped[datetime]
-    __table_args__ = (UniqueConstraint("order_id", "product_id"),)
 
 
 class AccessEvent(Base):
@@ -172,6 +151,70 @@ class AccessEvent(Base):
     network: Mapped[str]
     client: Mapped[str]
     at: Mapped[datetime]
+
+
+class Case(Base):
+    __tablename__ = "case"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), index=True)
+    creator_id: Mapped[str] = mapped_column(ForeignKey("creator.id"), index=True)
+    status: Mapped[str]
+    remedy: Mapped[str]
+    note: Mapped[str] = mapped_column(Text)
+    note_reading: Mapped[Json | None]
+    claims: Mapped[Json | None]
+    inspection: Mapped[Json | None]
+    verdict: Mapped[Json | None]
+    explanation: Mapped[Json | None]
+    outcome: Mapped[str | None]
+    refund: Mapped[int] = mapped_column(server_default="0")
+    fix_due: Mapped[datetime | None]
+    creator_note: Mapped[str | None] = mapped_column(Text)
+    trace_id: Mapped[str | None]
+    opened_at: Mapped[datetime]
+    decided_at: Mapped[datetime | None]
+    closed_at: Mapped[datetime | None]
+    __table_args__ = (
+        # One open report per order at a time.
+        Index(
+            "uq_case_open_order",
+            "order_id",
+            unique=True,
+            postgresql_where=text("closed_at IS NULL"),
+        ),
+    )
+
+
+class CaseStep(Base):
+    """One agent's turn on a case: what it read, what it did, how long it took."""
+
+    __tablename__ = "case_step"
+    case_id: Mapped[str] = mapped_column(ForeignKey("case.id"), primary_key=True)
+    step: Mapped[str] = mapped_column(primary_key=True)
+    status: Mapped[str]
+    attempts: Mapped[int] = mapped_column(server_default="0")
+    worker: Mapped[str | None]
+    started_at: Mapped[datetime | None]
+    finished_at: Mapped[datetime | None]
+    duration_ms: Mapped[int | None]
+    summary: Mapped[str] = mapped_column(Text, server_default="")
+    detail: Mapped[Json] = mapped_column(server_default="{}")
+    error: Mapped[str | None] = mapped_column(Text)
+    ledger_seq: Mapped[int | None]
+
+
+class Refund(Base):
+    __tablename__ = "refund"
+    id: Mapped[str] = mapped_column(primary_key=True)
+    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), index=True)
+    case_id: Mapped[str | None] = mapped_column(ForeignKey("case.id"), index=True)
+    razorpay_refund: Mapped[str] = mapped_column(unique=True)
+    amount: Mapped[int]
+    from_creator: Mapped[int]
+    from_platform: Mapped[int]
+    reversal_id: Mapped[str | None]
+    status: Mapped[str]
+    created_at: Mapped[datetime]
 
 
 class LedgerChain(Base):
@@ -189,6 +232,7 @@ class LedgerEntry(Base):
     seq: Mapped[int] = mapped_column(primary_key=True)
     kind: Mapped[str]
     order_id: Mapped[str | None] = mapped_column(index=True)
+    case_id: Mapped[str | None] = mapped_column(index=True)
     prev_hash: Mapped[str]
     payload_hash: Mapped[str]
     entry_hash: Mapped[str]
@@ -206,71 +250,6 @@ class LedgerCheckpoint(Base):
     at: Mapped[str]
     key_id: Mapped[str]
     signature: Mapped[str]
-
-
-class Dispute(Base):
-    __tablename__ = "dispute"
-    id: Mapped[str] = mapped_column(primary_key=True)
-    stripe_id: Mapped[str] = mapped_column(unique=True)
-    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), index=True)
-    reason: Mapped[str]
-    amount: Mapped[int]
-    status: Mapped[str]
-    stage: Mapped[str]
-    evidence_seq: Mapped[int | None]
-    due_by: Mapped[datetime | None]
-    plan: Mapped[Json | None]
-    draft: Mapped[str | None] = mapped_column(Text)
-    verifier_report: Mapped[Json | None]
-    llm_trace: Mapped[list[Json]] = mapped_column(server_default="[]")
-    missing: Mapped[list[str]] = mapped_column(server_default="[]")
-    files: Mapped[Json] = mapped_column(server_default="{}")
-    packet: Mapped[bytes | None] = mapped_column(deferred=True)
-    opened_at: Mapped[datetime]
-    submitted_at: Mapped[datetime | None]
-
-
-class PayoutHold(Base):
-    __tablename__ = "payout_hold"
-    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), primary_key=True)
-    tier: Mapped[int]
-    reasons: Mapped[list[str]]
-    policy_release_at: Mapped[datetime | None]
-    due_at: Mapped[datetime | None] = mapped_column(index=True)
-    decided_at: Mapped[datetime]
-
-
-class Transfer(Base):
-    __tablename__ = "transfer"
-    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), primary_key=True)
-    stripe_id: Mapped[str]
-    amount: Mapped[int]
-    reversed: Mapped[int] = mapped_column(server_default="0")
-    created_at: Mapped[datetime]
-
-
-class Refund(Base):
-    __tablename__ = "refund"
-    id: Mapped[str] = mapped_column(primary_key=True)
-    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), index=True)
-    stripe_id: Mapped[str] = mapped_column(unique=True)
-    amount: Mapped[int]
-    reason: Mapped[str]
-    created_at: Mapped[datetime]
-
-
-class AgentRequest(Base):
-    __tablename__ = "agent_request"
-    id: Mapped[str] = mapped_column(primary_key=True)
-    order_id: Mapped[str] = mapped_column(ForeignKey("order.id"), index=True)
-    agent_name: Mapped[str | None]
-    raw_text: Mapped[str] = mapped_column(Text)
-    extracted: Mapped[Json | None]
-    extractor: Mapped[str]
-    outcome: Mapped[str]
-    reasons: Mapped[list[str]]
-    amount: Mapped[int]
-    created_at: Mapped[datetime]
 
 
 class WebhookEvent(Base):
