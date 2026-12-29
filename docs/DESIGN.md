@@ -1,59 +1,48 @@
 # Design
 
-**Idea.** A countersigned paper. Cool bond paper, signing-blue ink, a ruled ledger with a double rail, and a seal that stamps only when every check has passed.
+**Idea.** The duplicate copy of an Indian shop bill. A pink carbon slip with a perforated edge, violet carbon ink, and a rubber stamp that lands once the rule has decided. A case is a bill the buyer and the creator both keep a copy of.
 
-**One bold thing.** The seal and the ledger rail. Everything else stays quiet.
+**One bold thing.** The slip and its stamp. Everything around them stays quiet: white panels on a cool grey page, one ink colour, no gradients.
 
 ## Type
 
-| Role | Face | Size and line height |
+| Role | Face | Size |
 | --- | --- | --- |
-| Headings | Instrument Serif | 24 to 76 px, 1.02 to 1.2 |
-| Text and controls | Instrument Sans | 16 px, 1.5 |
-| Hashes and ids | IBM Plex Mono | 13 px, 1.5 |
+| Headings and text | Anek Latin (Ek Type), variable width. A second family file carries ₹ | 17 px body on a 1.25 scale, headings up to 4.1 rem |
+| Hashes, ids and code | IBM Plex Mono | 0.85 rem |
 
-Fonts are bundled, so no page calls a font server.
+Both fonts are under the SIL Open Font License and bundled through Fontsource, so no page calls a font server. Plex Mono is only for things a person might compare character by character.
 
-## Color
+## Colour
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| paper | `#f2f3f0` | `#161a22` | page |
-| panel | `#fbfbf9` | `#1e232d` | receipts and cards |
-| ink | `#1d2230` | `#e9e7df` | text |
-| ink-2 | `#4d5464` | `#b3b6bd` | quiet text |
-| rule | `#c9ccc6` | `#3a4150` | lines |
-| edge | `#767c88` | `#858c9b` | control borders |
-| accent | `#1e40a8` | `#9db8ff` | actions, the live rail, focus |
-| wash | `#e6eaf5` | `#252d40` | notices |
-| pass | `#1c6138` | `#8fd0a4` | a check passed |
-| fail | `#a02c22` | `#ffa79e` | a check failed |
+| Token | Value | Use |
+| --- | --- | --- |
+| page | `#f1f3f6` | page background |
+| surface | `#ffffff` | panels and tables |
+| ink | `#1c1f33` | text |
+| muted | `#5a6074` | quiet text, 6.25:1 on white and 5.62:1 on the page |
+| rule | `#d3d8e1` | lines |
+| carbon | `#3b3f8f` | actions, links, focus, the carbon ink on the slip and the Refunded stamp (7.18:1 on the slip) |
+| slip | `#f8dde5` | the duplicate bill |
+| final | `#2d6a4c` on `#e3f0e8` | Kept final, a check passed (5.46:1) |
+| review | `#87580b` on `#f6ecd8` | waiting for a person (5.22:1) |
+| danger | `#a3262a` | a check failed, an error |
 
-Green and red mean passed and failed, and always come with a word. A hold is not a failure, so it stays neutral.
-
-## Layout
-
-- Spacing: 4, 8, 12, 16, 24, 32, 48, 64, 96 px. Outer width 1240 px, text at most 66 characters wide.
-- Corners: 4 px on controls, 8 px on panels. No shadows.
-- One column on phones, next action first. Tables become stacked rows. Checked at 360, 768 and 1440 px.
-- Targets are at least 44 px. Focus is a 2 px outline.
-
-## Motion
-
-Only three things move: checks appear as they finish, the seal stamps once, and new ledger entries fade into the rail. With reduced motion the final state shows at once.
-
-## Charts
-
-Payout times share one axis, with the 7 day hold marked. Each bar has its number beside it. Color is never the only signal.
+Every text pair meets WCAG AA. Axe runs on five pages in the browser tests.
 
 ## Words
 
-Short sentences. Buttons say what happens. Errors say what to do next. No em dashes. Simulated results always carry the label "Stripe test-mode simulated outcome".
+- Plain sentences in sentence case. No all caps, no eyebrow labels above headings, no arrows or mid-dots as separators, no em dashes.
+- Say what happened and to whom: "Refunded ₹1,499 from Pixel Patch Studio's held payout", not "Resolution processed".
+- Every simulated payment says "Razorpay simulator". Every page carries the disclosure in the footer.
 
-## Never
+## Motion
 
-Purple gradients, glass panels, emoji headings, rows of identical cards, all-caps labels over headings, fake logos or quotes, stock art, stacked shadows, count-up numbers.
+Two movements, both off when the reader asks for reduced motion:
 
-## Reviews
+- The stamp lands on the slip when a verdict arrives, once.
+- The spinner on a step that is running.
 
-Design and accessibility reviews ran on Dec 2. Fixed: the seal sat below the fold, phone tables hid columns, the receipt title came second on phones, a "network unknown" label, a missing icon, and Stripe field names shown as evidence names. Automatic accessibility checks run on every page in both themes in CI. Lighthouse scores are in [RESULTS.md](../evals/RESULTS.md). A screen reader pass by a person is still to do.
+## Layout
+
+A 1120 px page, text measured at 64 characters. The case page reads top to bottom in the order the agents work: the trace, the slip, the listing with its promise marked, the file counted line by line, the money, the ledger. Tables scroll sideways on a phone instead of shrinking.
