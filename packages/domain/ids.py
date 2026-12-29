@@ -1,11 +1,9 @@
-"""Prefixed random ids. 128 bits, so a session id is also an unguessable nonce."""
+"""Prefixed random ids. 128 bits, so an id is also an unguessable nonce."""
 
 import secrets
 from typing import Literal
 
-Prefix = Literal[
-    "cs", "ord", "itm", "con", "dlv", "acc", "led", "chk", "dsp", "pkt", "hld", "trf", "rfd", "req"
-]
+Prefix = Literal["crt", "prd", "ver", "ord", "dlv", "acc", "cas", "rfd", "rev", "req", "evt"]
 
 
 def new_id(prefix: Prefix) -> str:

@@ -1,7 +1,9 @@
 """Provenance labels. Money functions accept Trusted values only, and mypy enforces it.
 
-Untrusted values have no path to Trusted: the only constructors for Trusted facts read the
-ledger, Stripe or creator settings (see packages/application/trusted_facts.py).
+Untrusted values come from a buyer, a creator's free text read by a model, or any model output.
+There is one narrow road from Untrusted to a claim the refund rule may read: grounding, where
+fixed code re-reads the exact words a model pointed at (see packages/domain/grounding.py).
+Everything else that is Trusted is built in packages/application/trusted_facts.py.
 """
 
 from dataclasses import dataclass
@@ -10,8 +12,13 @@ from enum import StrEnum
 
 class TrustedSource(StrEnum):
     LEDGER = "ledger"
-    STRIPE = "stripe"
+    RAZORPAY = "razorpay"
     CREATOR_SETTINGS = "creator_settings"
+    PLATFORM_POLICY = "platform_policy"
+    # The listing as it was frozen and hashed at the sale.
+    LISTING = "listing_snapshot"
+    # Our own code counting the exact bytes that were delivered.
+    INSPECTION = "inspection"
     ORDER_TOKEN = "order_token"  # noqa: S105 (a label, not a secret)
 
 
@@ -23,7 +30,7 @@ class Trusted[T]:
 
 @dataclass(frozen=True, slots=True)
 class Untrusted[T]:
-    """Came from a buyer, a buyer's agent or a model reading their text."""
+    """Came from a buyer, a creator's text read by a model, or a model."""
 
     value: T
-    source: str = "untrusted_agent_text"
+    source: str = "untrusted_text"

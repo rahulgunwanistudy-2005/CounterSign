@@ -4,36 +4,23 @@ from enum import StrEnum
 
 
 class EntryKind(StrEnum):
+    LISTING_PUBLISHED = "listing.published"
     ORDER_PLACED = "order.placed"
     PAYMENT_CAPTURED = "payment.captured"
-    CONSENT_RECORDED = "consent.recorded"
     FILE_DELIVERED = "file.delivered"
     FILE_ACCESSED = "file.accessed"
-    HOLD_DECIDED = "payout.hold_decided"
+    PAYOUT_HELD = "payout.held"
+    PAYOUT_HOLD_EXTENDED = "payout.hold_extended"
+    PAYOUT_HOLD_RESTORED = "payout.hold_restored"
     PAYOUT_RELEASED = "payout.released"
-    TRANSFER_REVERSED = "payout.reversed"
+    PAYOUT_REVERSED = "payout.reversed"
     REFUND_ISSUED = "refund.issued"
-    AGENT_REQUEST_DECIDED = "agent_request.decided"
-    FRAUD_WARNING = "fraud_warning.received"
-    DISPUTE_OPENED = "dispute.opened"
-    DISPUTE_PLANNED = "dispute.planned"
-    EVIDENCE_COMPILED = "dispute.evidence_compiled"
-    NARRATIVE_DRAFTED = "dispute.narrative_drafted"
-    CLAIMS_VERIFIED = "dispute.claims_verified"
-    PACKET_RENDERED = "dispute.packet_rendered"
-    PACKET_UPLOADED = "dispute.packet_uploaded"
-    EVIDENCE_SUBMITTED = "dispute.evidence_submitted"
-    DISPUTE_CLOSED = "dispute.closed"
-
-
-# Facts about the sale itself. Only these may be cited in a dispute narrative.
-SALE_FACTS = frozenset(
-    {
-        EntryKind.ORDER_PLACED,
-        EntryKind.PAYMENT_CAPTURED,
-        EntryKind.CONSENT_RECORDED,
-        EntryKind.FILE_DELIVERED,
-        EntryKind.FILE_ACCESSED,
-        EntryKind.REFUND_ISSUED,
-    }
-)
+    CASE_OPENED = "case.opened"
+    CASE_NOTE_READ = "case.note_read"
+    CASE_CLAIMS_READ = "case.claims_read"
+    CASE_FILE_INSPECTED = "case.file_inspected"
+    CASE_DECIDED = "case.decided"
+    CASE_EXPLAINED = "case.explained"
+    CASE_FIX_DELIVERED = "case.fix_delivered"
+    CASE_CREATOR_DECIDED = "case.creator_decided"
+    CASE_CLOSED = "case.closed"

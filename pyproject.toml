@@ -1,7 +1,7 @@
 [project]
 name = "countersign"
-version = "1.0.0"
-description = "Consent, delivery and dispute evidence for digital goods sold to AI agents"
+version = "2.0.0"
+description = "Refund verdicts for creator stores: the listing decides, honest sales stay final"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.14,<2",
@@ -24,6 +24,7 @@ dependencies = [
     "stripe>=14,<18",
     "uvicorn>=0.34,<1",
     "webauthn>=2.5,<4",
+    "tinytag>=2.1,<3",
 ]
 
 [dependency-groups]
@@ -44,7 +45,7 @@ dev = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-extend-exclude = [".claude/skills", "packages/protocols/acp_models.py"]
+extend-exclude = [".claude/skills"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ASYNC", "S", "SIM", "RUF", "PTH", "DTZ"]
@@ -62,13 +63,13 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query", 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["apps/api", "apps/worker", "apps/shopper_agent", "evals", "infra/seed", "integrations", "packages", "tools"]
+files = ["apps/api", "apps/worker", "evals", "infra", "integrations", "packages", "tools"]
 explicit_package_bases = true
 exclude = ["packages/ts-sdk"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["reportlab.*", "stripe.*"]
+module = ["reportlab.*", "tinytag.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -90,7 +91,7 @@ markers = [
 branch = true
 concurrency = ["greenlet", "thread"]
 source = ["packages", "apps"]
-omit = ["packages/protocols/acp_models.py"]
+omit = []
 
 [tool.uv]
 package = false
@@ -104,26 +105,26 @@ type = "layers"
 layers = [
     "apps | integrations",
     "packages.application",
-    "packages.llm | packages.storage | packages.stripe_adapter",
-    "packages.evidence",
+    "packages.llm | packages.storage | packages.razorpay",
     "packages.domain",
+    "packages.listing | packages.inspection",
     "packages.ledger",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Money rules never see a model, a database or Stripe"
+name = "Money rules, the listing reader and the inspector never see a model, a database or a payment rail"
 type = "forbidden"
-source_modules = ["packages.domain", "packages.ledger", "packages.evidence"]
+source_modules = ["packages.domain", "packages.ledger", "packages.listing", "packages.inspection"]
 forbidden_modules = [
     "packages.llm",
     "packages.storage",
-    "packages.stripe_adapter",
+    "packages.razorpay",
     "packages.application",
 ]
 allow_indirect_imports = false
 
 [[tool.importlinter.contracts]]
-name = "Product code never depends on the Stripe simulator"
+name = "Product code never depends on the Razorpay simulator"
 type = "forbidden"
 source_modules = ["packages", "apps"]
 forbidden_modules = ["tools"]
