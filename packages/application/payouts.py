@@ -104,6 +104,8 @@ async def restore(app: App, order_id: str, case_id: str | None) -> str:
         open_case = await has_open_case(db, order_id)
     if payout is None or payout.released_at is not None:
         return "Nothing left to restore."
+    if payout.reversed >= payout.amount:
+        return "Nothing left to pay out: the creator's whole share went to the refund."
     assert order.paid_at is not None
     decision = decide_hold(
         paid_at=order.paid_at,
@@ -147,6 +149,8 @@ async def release(app: App, order_id: str) -> str:
         open_case = await has_open_case(db, order_id)
     if payout is None or payout.released_at is not None:
         return "Already released."
+    if payout.reversed >= payout.amount:
+        return "Nothing left to release."
     if open_case:
         return "A report is open, so the payout waits."
     assert order.paid_at is not None

@@ -24,6 +24,8 @@ async def test_twelve_of_fifty_is_refunded_from_the_creators_hold(world: World) 
     )
     assert refund["reversal_id"].startswith("rvrsl_")
     assert case["payout"]["reversed"] == 134_910
+    assert case["payout"]["released_at"] is None
+    assert "payout.released" not in [e["kind"] for e in case["entries"]]
     assert [s["status"] for s in case["steps"]] == ["done"] * 7
     kinds = [e["kind"] for e in case["entries"]]
     for kind in (
