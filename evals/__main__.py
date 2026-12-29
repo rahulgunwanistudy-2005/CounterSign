@@ -74,8 +74,12 @@ def commit() -> str:
     done = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT
     )
+    # The results this run is writing do not count as uncommitted code.
     dirty = subprocess.run(
-        ["git", "status", "--porcelain"], capture_output=True, text=True, cwd=ROOT
+        ["git", "status", "--porcelain", "--", ".", ":!evals/results", ":!evals/RESULTS.md"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
     ).stdout
     return done.stdout.strip() + ("+uncommitted" if dirty.strip() else "")
 
