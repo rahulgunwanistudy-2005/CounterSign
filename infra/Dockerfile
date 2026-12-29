@@ -17,6 +17,5 @@ COPY infra infra
 COPY tools tools
 COPY apps/api apps/api
 COPY apps/worker apps/worker
-COPY apps/shopper_agent apps/shopper_agent
 USER countersign
 CMD ["sh", "infra/start-api.sh"]

@@ -1,17 +1,7 @@
 name: countersign
 
-x-backend: &backend
-  build:
-    context: .
-    dockerfile: infra/Dockerfile
-
-x-backend-environment: &environment
-  DATABASE_URL: postgresql://countersign:${POSTGRES_PASSWORD:-local-countersign}@db:5432/countersign
-  STRIPE_API_BASE: http://stripe:12111
-  COUNTERSIGN_DEMO_MODE: "true"
-  # One policy day takes twenty seconds, so payouts can be watched.
-  COUNTERSIGN_SECONDS_PER_POLICY_DAY: "20"
-
+# One API process runs the job worker and, with no Razorpay keys, the Razorpay simulator.
+# The simulator keeps its state in memory, so it must share the worker's process.
 services:
   db:
     image: postgres:16-alpine
@@ -27,26 +17,25 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
 
-  # Stands in for Stripe test mode, so nothing here needs a key.
-  stripe:
-    <<: *backend
-    command:
-      - python
-      - -m
-      - tools.stripe_simulator
-      - --host=0.0.0.0
-      - --webhook=http://api:8000/webhooks/stripe
-
   api:
-    <<: *backend
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
     environment:
-      <<: *environment
+      DATABASE_URL: postgresql://countersign:${POSTGRES_PASSWORD:-local-countersign}@db:5432/countersign
       COUNTERSIGN_BOOTSTRAP_DB: "1"
+      COUNTERSIGN_EMBEDDED_WORKER: "true"
+      COUNTERSIGN_DEMO_MODE: "true"
+      # One policy day takes twenty seconds, so the 7 day hold can be watched.
+      COUNTERSIGN_SECONDS_PER_POLICY_DAY: "20"
+      # Optional: Razorpay test keys (rzp_test_ only). Without them the simulator runs.
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy
-      stripe:
-        condition: service_started
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -54,14 +43,6 @@ services:
       interval: 3s
       timeout: 5s
       retries: 15
-
-  worker:
-    <<: *backend
-    command: ["python", "-m", "apps.worker.main"]
-    environment: *environment
-    depends_on:
-      api:
-        condition: service_healthy
 
   web:
     build:

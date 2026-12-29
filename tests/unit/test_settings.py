@@ -7,7 +7,7 @@ pytestmark = pytest.mark.unit
 SEED = "A" * 43
 
 
-@pytest.mark.parametrize("key", ["rzp_live_abc", "sk_test_abc", ""])
+@pytest.mark.parametrize("key", ["rzp_live_abc", "sk_test_abc", " rzp_live_x"])
 def test_only_razorpay_test_keys_are_accepted(key: str) -> None:
     with pytest.raises(ValidationError, match="test keys"):
         Settings(_env_file=None, RAZORPAY_KEY_ID=key, RAZORPAY_KEY_SECRET="s")
@@ -22,6 +22,7 @@ def test_real_test_keys_need_their_secret() -> None:
 
 def test_no_keys_means_the_simulator() -> None:
     assert Settings(_env_file=None).payments_are_simulated
+    assert Settings(_env_file=None, RAZORPAY_KEY_ID="").payments_are_simulated
 
 
 def test_a_route_account_must_look_like_one() -> None:

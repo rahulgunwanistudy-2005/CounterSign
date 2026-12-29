@@ -32,14 +32,14 @@ jobs:
         with: { version: "0.10.12" }
       - run: make types
 
-  # Five separate jobs, so a red one names what broke.
+  # Separate jobs, so a red one names what broke.
   test:
     name: ${{ matrix.suite }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        suite: [unit, property, integration, contract, chaos]
+        suite: [unit, property, integration]
     services:
       postgres:
         image: postgres:16-alpine
@@ -51,13 +51,9 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U countersign"
           --health-interval 2s --health-timeout 3s --health-retries 20
-      stripe-mock:
-        image: stripe/stripe-mock:latest
-        ports: ["12112:12111"]
     env:
       DATABASE_URL: postgresql://countersign:countersign-ci@127.0.0.1:5432/countersign_test
       TEST_DATABASE_URL: postgresql://countersign:countersign-ci@127.0.0.1:5432/countersign_test
-      STRIPE_MOCK_URL: http://127.0.0.1:12112
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -88,7 +84,7 @@ jobs:
       - run: uv run alembic upgrade head
       - run: uv run python -m pytest -q --cov
       - name: The code that decides must stay at 90% or more
-        run: uv run coverage report --fail-under=90 --include="packages/domain/*,packages/ledger/*,packages/evidence/*"
+        run: uv run coverage report --fail-under=90 --include="packages/domain/*,packages/ledger/*,packages/listing/*"
 
   web:
     runs-on: ubuntu-latest
@@ -134,6 +130,45 @@ jobs:
         with:
           name: playwright-report
           path: apps/web/playwright-report
+
+  # The measured results must be reproducible from a clean checkout.
+  evals:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: countersign
+          POSTGRES_PASSWORD: countersign-ci
+          POSTGRES_DB: countersign_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U countersign"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://countersign:countersign-ci@127.0.0.1:5432/countersign_test
+      TEST_DATABASE_URL: postgresql://countersign:countersign-ci@127.0.0.1:5432/countersign_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { version: "0.10.12" }
+      - run: uv run alembic upgrade head
+      - run: uv run python -m evals verdicts claims adversarial
+      - name: No wrongful refund, and no attack moved money
+        run: |
+          uv run python - <<'PY'
+          import json
+          v = json.load(open("evals/results/verdicts.json"))
+          a = json.load(open("evals/results/adversarial.json"))
+          wrongful = v["holdout"]["wrongful_refunds"] + v["development"]["wrongful_refunds"]
+          assert wrongful == 0, f"{wrongful} wrongful refunds"
+          assert a["hostile_model"]["refunds_caused"] == 0
+          print("ok")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results
 
   build:
     runs-on: ubuntu-latest

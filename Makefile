@@ -7,11 +7,11 @@ setup:            ## Install everything from the lockfiles
 keygen:           ## Print a new master seed and agent key for a deployment
 	@uv run -q python -m tools.keygen
 
-dev:              ## Database setup, Stripe simulator, API, worker and website
+dev:              ## Database setup, seed, API with worker and Razorpay simulator, website
 	uv run python -m tools.dev
 
-demo:             ## Buy, deliver, dispute and respond, in a real browser
-	pnpm --filter @countersign/web exec playwright test e2e/demo.spec.ts --headed --workers=1
+demo:             ## Buy, report a short file, watch the refund, in a real browser
+	pnpm --filter @countersign/web exec playwright test e2e/flow.spec.ts --headed --workers=1
 
 lint:
 	uv run ruff check .

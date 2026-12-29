@@ -67,6 +67,9 @@ class Settings(BaseSettings):
     @field_validator("razorpay_key_id")
     @classmethod
     def _test_keys_only(cls, value: str) -> str:
+        # An empty value (as compose passes for an unset variable) means no account: the simulator.
+        if not value:
+            return SIMULATED_KEY
         if not value.startswith("rzp_test_"):
             raise ValueError("CounterSign only runs with Razorpay test keys (rzp_test_...)")
         return value

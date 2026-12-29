@@ -34,11 +34,15 @@ services:
         sync: false
       - key: COUNTERSIGN_ADMIN_TOKEN
         generateValue: true
-      - key: STRIPE_SECRET_KEY
+      # Razorpay test mode (rzp_test_ keys only). Left empty, the built-in simulator runs.
+      - key: RAZORPAY_KEY_ID
         sync: false
-      - key: STRIPE_WEBHOOK_SECRET
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      # A Route linked account (acc_...) for the demo creators. Empty keeps the hold in the ledger.
+      - key: RAZORPAY_LINKED_ACCOUNT
         sync: false
       - key: LLM_API_KEY
-        sync: false
-      - key: RESEND_API_KEY
         sync: false
