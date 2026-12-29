@@ -1,7 +1,5 @@
 """Abuse limits. Counters live in memory because the API runs as one process."""
 
-import hashlib
-import secrets
 import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -9,12 +7,10 @@ from dataclasses import dataclass, field
 from fastapi import HTTPException, Request
 from sqlalchemy.dialects.postgresql import insert
 
-from packages.application import tokens
 from packages.application.app import App
 from packages.storage.models import DailyCounter
 
 MAX_TRACKED = 20_000
-WORK_BITS = 14
 
 
 def client_address(request: Request) -> str | None:
@@ -72,26 +68,3 @@ async def spend_daily(app: App, name: str, maximum: int) -> bool:
             .returning(DailyCounter.count)
         )
     return used is not None
-
-
-@dataclass
-class ProofOfWork:
-    """A small puzzle the demo page solves, so scripts cannot drain the demo for free."""
-
-    _used: OrderedDict[str, None] = field(default_factory=OrderedDict)
-
-    def issue(self, app: App) -> str:
-        return tokens.issue(app.settings, tokens.TokenKind.PUZZLE, secrets.token_hex(8), app.now())
-
-    def accept(self, app: App, challenge: str, answer: str) -> bool:
-        if challenge in self._used:
-            return False
-        if tokens.read(app.settings, tokens.TokenKind.PUZZLE, challenge, app.now()) is None:
-            return False
-        digest = hashlib.sha256(f"{challenge}.{answer}".encode()).digest()
-        if int.from_bytes(digest[:4]) >> (32 - WORK_BITS):
-            return False
-        self._used[challenge] = None
-        while len(self._used) > MAX_TRACKED:
-            self._used.popitem(last=False)
-        return True

@@ -1,7 +1,9 @@
-"""Run the whole service on this machine: database setup, Stripe simulator, API and worker.
+"""Run the whole service on this machine: database setup, seed, API with its worker, and the site.
 
 python -m tools.dev        everything, plus the website on port 3000
 python -m tools.dev api    everything except the website
+
+With no Razorpay keys in the environment, payments go to the built-in Razorpay simulator.
 """
 
 import os
@@ -12,7 +14,6 @@ import time
 
 DEFAULTS = {
     "DATABASE_URL": "postgresql://localhost/countersign_dev",
-    "STRIPE_API_BASE": "http://127.0.0.1:12111",
     "COUNTERSIGN_DEMO_MODE": "true",
     "COUNTERSIGN_EMBEDDED_WORKER": "true",
     # The payout clock runs faster here: one policy day takes twenty seconds.
@@ -26,8 +27,6 @@ def main(target: str) -> int:
         subprocess.run([sys.executable, "-m", *setup], env=env, check=True)
     serve = ["uvicorn", "apps.api.main:app_from_environment", "--factory", "--port", "8000"]
     commands = [[sys.executable, "-m", *serve]]
-    if env["STRIPE_API_BASE"] == DEFAULTS["STRIPE_API_BASE"]:
-        commands.insert(0, [sys.executable, "-m", "tools.stripe_simulator"])
     if target == "all":
         commands.append(["pnpm", "--filter", "@countersign/web", "dev"])
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))

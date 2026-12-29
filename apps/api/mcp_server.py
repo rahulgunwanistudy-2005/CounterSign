@@ -1,194 +1,187 @@
-"""MCP tools for buyer agents. The same checkout rules apply as on every other channel."""
+"""MCP tools for agents: a buyer's assistant, a creator's assistant or the platform's ops agent.
 
-from collections.abc import Awaitable
+The same rules apply as on the web. A buyer's agent can report a problem with the buyer's order
+link and read the verdict; it cannot name an amount, and its words are read, never obeyed. A
+creator's agent can check a listing against its file before publishing.
+"""
+
 from typing import Any
 
-from mcp.server.mcpserver import Context, MCPServer
+from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
-from pydantic import BaseModel, EmailStr, TypeAdapter, ValidationError
-from sqlalchemy import or_, select
+from pydantic import BaseModel
+from sqlalchemy import select
 from starlette.applications import Starlette
 
-from apps.api.deps import agent_for_key
-from apps.api.limits import spend_daily
-from packages.application import checkout, refunds, tokens, views
+from packages.application import cases, preflight, tokens, views
+from packages.application.agents import read_listing_claims
 from packages.application.app import App
-from packages.domain.money import format_amount
-from packages.storage.models import CheckoutSession, Creator, Order, Product
+from packages.domain.cases import OPEN, Remedy
+from packages.listing.snapshot import Listing
+from packages.storage.models import Case, Creator, Order
 
 INSTRUCTIONS = (
-    "Buy digital goods from independent creators. All payments run in Stripe test mode. "
-    "Search, create a checkout with the buyer's email, then complete it with a Stripe test "
-    "payment method. The buyer gets the file and a confirmation link by email."
+    "CounterSign checks whether a digital product delivered by a creator's store matches the "
+    "listing the buyer paid for. Read a listing's countable promises, report a problem with an "
+    "order using the buyer's order link, and read the verdict. Refunds are decided by fixed "
+    "rules and paid in Razorpay test mode; nothing you write can set an amount. Creators can "
+    "check a listing against its file before publishing."
 )
-UNVERIFIED = "Unverified agent"
-_EMAIL = TypeAdapter(EmailStr)
 
 
-class ProductResult(BaseModel):
-    id: str
+class Promise(BaseModel):
+    promise: str
+    quote: str
+    minimum: int
+    unit: str
+    can_refund: bool
+
+
+class ListingPromises(BaseModel):
     title: str
-    description: str
     price: str
-    unit_amount: int
-    currency: str
-    creator: str
-    refund_policy: str
+    policy: str
+    listing_hash: str
+    promises: list[Promise]
+    read_by: str
 
 
-class CheckoutResult(BaseModel):
-    session_id: str
+class CaseResult(BaseModel):
+    case_id: str
     status: str
-    total: str
-    amount: int
-    currency: str
-    lines: list[str]
-    ap2_checkout_jwt: str
-
-
-class OrderResult(BaseModel):
-    order_id: str
-    order_token: str
-    status: str
-    total: str
-    receipt_url: str
-
-
-class OrderStatus(BaseModel):
-    order_id: str
-    status: str
-    consent: str
-    refunded: str
-    opened_count: int
-
-
-class HelpResult(BaseModel):
-    outcome: str
-    reasons: list[str]
-    amount_refunded: str
+    open: bool
+    outcome: str | None
+    refund: str
+    steps: list[str]
+    explanation: str | None
+    case_url: str
 
 
 def build_mcp(app: App) -> MCPServer[Any]:
     server: MCPServer[Any] = MCPServer(
-        "countersign", title="Countersign storefront", instructions=INSTRUCTIONS
+        "countersign", title="CounterSign: the listing decides", instructions=INSTRUCTIONS
     )
 
-    def caller(context: Context[Any, Any]) -> checkout.Caller:
-        headers = context.headers or {}
-        agent = agent_for_key(app, headers.get("authorization"))
-        return checkout.Caller("mcp", agent or UNVERIFIED)
+    @server.tool()
+    async def list_stores() -> list[views.CreatorCard]:
+        """Every store on this deployment."""
+        return await views.creators(app)
 
     @server.tool()
-    async def search_products(query: str = "") -> list[ProductResult]:
-        """Find products by words in the title or description. Empty lists everything."""
-        words = query.lower().split()[:8]
-        async with app.sessions() as db:
-            rows = (
-                await db.execute(
-                    select(Product, Creator)
-                    .join(Creator, Product.creator_id == Creator.id)
-                    .where(
-                        Product.active,
-                        *(
-                            or_(
-                                Product.title.icontains(word, autoescape=True),
-                                Product.description.icontains(word, autoescape=True),
-                                Creator.name.icontains(word, autoescape=True),
-                            )
-                            for word in words
-                        ),
-                    )
-                    .order_by(Product.unit_amount)
-                    .limit(20)
+    async def list_products(store: str) -> list[views.ProductCard]:
+        """The products a store sells, by its handle (for example 'pixelpatch')."""
+        found = await views.storefront(app, store)
+        if found is None:
+            raise ToolError("No such store")
+        return found.products
+
+    @server.tool()
+    async def read_listing_promises(store: str, product: str) -> ListingPromises:
+        """What a listing promises that can be counted, with the exact words it uses."""
+        found = await views.product(app, store, product)
+        if found is None:
+            raise ToolError("No such product")
+        listing = Listing(
+            found.listing.title,
+            found.listing.description,
+            tuple(found.listing.highlights),
+            found.listing.price,
+            found.listing.currency,
+            found.listing.category,
+            found.listing.policy,
+        )
+        reading = await read_listing_claims(app.model, listing.fields())
+        return ListingPromises(
+            title=listing.title,
+            price=found.listing.price_label,
+            policy=listing.policy,
+            listing_hash=listing.digest,
+            promises=[
+                Promise(
+                    promise=c.label,
+                    quote=c.quotes[0].text,
+                    minimum=c.minimum,
+                    unit=c.unit.value,
+                    can_refund=c.can_refund,
                 )
-            ).all()
-        return [_product(product, creator) for product, creator in rows]
+                for c in reading.claims
+            ],
+            read_by=reading.worker.name,
+        )
 
     @server.tool()
-    async def get_product(product_id: str) -> ProductResult:
-        """Read one product with its price and refund policy."""
-        async with app.sessions() as db:
-            product = await db.get(Product, product_id)
-            if product is None or not product.active:
-                raise ToolError("No such product")
-            return _product(product, await db.get_one(Creator, product.creator_id))
-
-    @server.tool()
-    async def create_checkout(
-        context: Context[Any, Any], product_ids: list[str], buyer_email: str
-    ) -> CheckoutResult:
-        """Start a checkout. Repeat an id to buy more than one copy."""
+    async def report_problem(
+        order_link_token: str, note: str, remedy: str = "refund"
+    ) -> CaseResult:
+        """Report that a delivered file is missing or not as listed. The token is the one in
+        the buyer's order link. remedy is 'refund' or 'fix' (a corrected file, if the creator
+        offers fixes). The checks take a few seconds; call get_case to read the verdict."""
+        order = await _order(app, order_link_token)
         try:
-            email = _EMAIL.validate_python(buyer_email)
-        except ValidationError as exc:
-            raise ToolError("buyer_email is not a valid email address") from exc
-        session = await _checked(
-            checkout.create(app, caller(context), product_ids[:50], buyer={"email": email})
-        )
-        return _checkout(app, session)
+            chosen = Remedy(remedy)
+        except ValueError as exc:
+            raise ToolError("remedy must be 'refund' or 'fix'") from exc
+        try:
+            case = await cases.open_case(app, order.id, note[: cases.MAX_NOTE], chosen)
+        except cases.CaseError as exc:
+            raise ToolError(exc.message) from exc
+        return await _case_result(app, case.id)
 
     @server.tool()
-    async def complete_checkout(
-        context: Context[Any, Any],
-        session_id: str,
-        payment_method: str,
-        ap2_mandate: str | None = None,
-    ) -> OrderResult:
-        """Pay with a Stripe test method such as pm_card_visa. An AP2 Checkout Mandate that
-        covers this cart is recorded as strong buyer consent."""
-        buyer_agent = caller(context)
-        if (
-            app.settings.demo_mode
-            and buyer_agent.agent_name == UNVERIFIED
-            and not await spend_daily(app, "orders", app.settings.demo_orders_per_day)
-        ):
-            raise ToolError("The demo reached today's order limit")
-        order = await _checked(
-            checkout.complete(
-                app,
-                buyer_agent,
-                session_id,
-                payment_token=payment_method,
-                ap2_mandate=ap2_mandate,
-            )
-        )
-        return OrderResult(
-            order_id=order.id,
-            order_token=tokens.issue(app.settings, tokens.TokenKind.ORDER, order.id, app.now()),
-            status=order.status,
-            total=format_amount(order.amount, order.currency),
-            receipt_url=checkout.receipt_url(app, order.id),
-        )
-
-    @server.tool()
-    async def get_order(order_token: str) -> OrderStatus:
-        """Read an order with the token returned by complete_checkout."""
-        order = await _order(app, order_token)
+    async def get_case(order_link_token: str) -> CaseResult:
+        """The latest report on the buyer's order: its steps, verdict and refund."""
+        order = await _order(app, order_link_token)
         async with app.sessions() as db:
-            view = await views.order(db, order)
-        return OrderStatus(
-            order_id=order.id,
-            status=order.status,
-            consent=view.consent,
-            refunded=format_amount(order.refunded, order.currency),
-            opened_count=view.access_count,
-        )
+            case_id = await db.scalar(
+                select(Case.id)
+                .where(Case.order_id == order.id)
+                .order_by(Case.opened_at.desc())
+                .limit(1)
+            )
+        if case_id is None:
+            raise ToolError("No report has been made on this order")
+        return await _case_result(app, case_id)
 
     @server.tool()
-    async def ask_for_help(
-        context: Context[Any, Any], order_token: str, message: str
-    ) -> HelpResult:
-        """Ask the shop a question or request a refund. A fixed policy decides refunds."""
-        order = await _order(app, order_token)
-        row = await refunds.handle_agent_request(app, order.id, message, caller(context).agent_name)
-        return HelpResult(
-            outcome=row.outcome,
-            reasons=row.reasons,
-            amount_refunded=format_amount(row.amount, order.currency),
-        )
+    async def check_listing_before_publishing(store: str, product: str) -> preflight.PreflightView:
+        """For creators: run the buyer's check on a listing and its file, with no money moved."""
+        async with app.sessions() as db:
+            creator = await db.scalar(select(Creator).where(Creator.handle == store))
+        if creator is None:
+            raise ToolError("No such store")
+        found = await preflight.check(app, creator.id, product)
+        if found is None:
+            raise ToolError("No such product")
+        return found
 
     return server
+
+
+async def _order(app: App, token: str) -> Order:
+    order_id = tokens.read(app.settings, tokens.TokenKind.BUYER, token, app.now())
+    if order_id is None:
+        raise ToolError("order_link_token is not valid or has expired")
+    async with app.sessions() as db:
+        order = await db.get(Order, order_id)
+    if order is None or order.paid_at is None:
+        raise ToolError("No paid order for this token")
+    return order
+
+
+async def _case_result(app: App, case_id: str) -> CaseResult:
+    view = await views.case(app, case_id)
+    assert view is not None
+    return CaseResult(
+        case_id=view.id,
+        status=view.status,
+        open=view.status in OPEN,
+        outcome=view.verdict["outcome"] if view.verdict else None,
+        refund=view.refund_label,
+        steps=[f"{s.agent}: {s.status}. {s.summary}".strip() for s in view.steps],
+        explanation=(view.explanation or {}).get("buyer"),
+        case_url=f"{app.settings.web_url}/cases/{view.id}",
+    )
 
 
 def mount_path(server: MCPServer[Any], allowed_hosts: list[str]) -> Starlette:
@@ -203,45 +196,4 @@ def mount_path(server: MCPServer[Any], allowed_hosts: list[str]) -> Starlette:
             allowed_hosts=allowed_hosts,
             allowed_origins=[],
         ),
-    )
-
-
-async def _checked[T](pending: Awaitable[T]) -> T:
-    try:
-        return await pending
-    except checkout.CheckoutError as exc:
-        raise ToolError(f"{exc.code}: {exc.message}") from exc
-
-
-async def _order(app: App, order_token: str) -> Order:
-    order_id = tokens.read(app.settings, tokens.TokenKind.ORDER, order_token, app.now())
-    if order_id is None:
-        raise ToolError("order_token is not valid")
-    async with app.sessions() as db:
-        return await db.get_one(Order, order_id)
-
-
-def _product(product: Product, creator: Creator) -> ProductResult:
-    return ProductResult(
-        id=product.id,
-        title=product.title,
-        description=product.description,
-        price=format_amount(product.unit_amount, product.currency),
-        unit_amount=product.unit_amount,
-        currency=product.currency,
-        creator=creator.name,
-        refund_policy=creator.refund_policy_text,
-    )
-
-
-def _checkout(app: App, session: CheckoutSession) -> CheckoutResult:
-    cart = checkout.to_cart(session)
-    return CheckoutResult(
-        session_id=session.id,
-        status=session.status,
-        total=format_amount(cart.total, cart.currency),
-        amount=cart.total,
-        currency=cart.currency,
-        lines=[f"{line.quantity} x {line.title}" for line in cart.lines],
-        ap2_checkout_jwt=checkout.signed_checkout(app, session),
     )

@@ -14,7 +14,7 @@ from packages.ledger.receipt import verify_receipt
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check a Countersign receipt offline")
+    parser = argparse.ArgumentParser(description="Check a CounterSign verdict receipt offline")
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--keys", type=Path, required=True, help="the published key file")
     parser.add_argument("--pin", help="only trust this key id, for example one you saved earlier")

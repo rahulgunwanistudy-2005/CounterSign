@@ -1,4 +1,4 @@
-"""The HTTP service: agent protocols, the buyer's pages, the console and webhooks."""
+"""The HTTP service: storefronts, the buyer's report, cases, the console, MCP and webhooks."""
 
 import asyncio
 import logging
@@ -16,21 +16,22 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from apps.api.idempotency import IdempotencyError
-from apps.api.limits import ProofOfWork, RateLimiter, wait_for
+from apps.api.limits import RateLimiter, wait_for
 from apps.api.mcp_server import build_mcp, mount_path
-from apps.api.routers import acp, buyer, console, demo, public, shop, system
+from apps.api.routers import buyer, console, store, system
 from apps.worker.main import run_worker
-from packages.application import checkout, consent, telemetry
+from packages.application import checkout, telemetry, webhooks
 from packages.application.app import App, build_app
 from packages.application.jobs import build_handlers
+from packages.razorpay.gateway import RazorpayRejected, RazorpayTransient
 from packages.settings import Settings
 from packages.storage.database import build_engine, build_sessions
-from packages.stripe_adapter.gateway import StripeTransient
 
 logger = logging.getLogger(__name__)
 tracer = trace.get_tracer(__name__)
 
 MAX_BODY = 1_048_576
+MAX_UPLOAD = 50 * 1024 * 1024 + 65_536
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -38,9 +39,8 @@ SECURITY_HEADERS = {
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     "Cross-Origin-Resource-Policy": "cross-origin",
 }
-TRACED = ("/acp", "/mcp", "/v1/checkouts", "/v1/buyer", "/v1/agent-requests", "/webhooks")
-AGENT_PATHS = ("/acp", "/mcp")
-_ERRORS = (SQLAlchemyError, OSError, TimeoutError, StripeTransient)
+TRACED = ("/v1/stores", "/v1/orders", "/v1/buyer", "/v1/console", "/webhooks", "/mcp")
+_ERRORS = (SQLAlchemyError, OSError, TimeoutError, RazorpayTransient)
 
 
 def create_api(app: App, *, spans: telemetry.SpanBuffer | None = None) -> FastAPI:
@@ -56,7 +56,13 @@ def create_api(app: App, *, spans: telemetry.SpanBuffer | None = None) -> FastAP
             worker = None
             if app.settings.embedded_worker:
                 worker = asyncio.create_task(
-                    run_worker(app.sessions, build_handlers(app), app.now, stop)
+                    run_worker(
+                        app.sessions,
+                        build_handlers(app),
+                        app.now,
+                        stop,
+                        poll_seconds=app.settings.worker_poll_seconds,
+                    )
                 )
             yield
             stop.set()
@@ -64,20 +70,22 @@ def create_api(app: App, *, spans: telemetry.SpanBuffer | None = None) -> FastAP
                 await worker
 
     api = FastAPI(
-        title="Countersign API",
-        version="1.0.0",
-        description="Signed proof of what AI agents buy. Stripe test mode only.",
+        title="CounterSign API",
+        version="2.0.0",
+        description=(
+            "Refund verdicts for creator stores: the delivered file is checked against the "
+            "listing the buyer paid for. Razorpay test mode only."
+        ),
         lifespan=lifespan,
     )
     api.state.countersign = app
     api.state.limiter = RateLimiter()
-    api.state.proof_of_work = ProofOfWork()
-    api.state.open_streams = 0
-    api.state.shopper = demo.build_shopper(app)
 
-    for module in (system, public, shop, buyer, console, demo, acp):
+    for module in (system, store, buyer, console):
         api.include_router(module.router)
     api.mount("/mcp", mcp_app)
+    if app.simulator is not None:
+        _wire_simulator(api, app)
 
     _add_errors(api)
     api.middleware("http")(_guard)
@@ -86,10 +94,24 @@ def create_api(app: App, *, spans: telemetry.SpanBuffer | None = None) -> FastAP
         allow_origins=[app.settings.web_url],
         allow_methods=["GET", "POST"],
         allow_headers=["Authorization", "Content-Type"],
-        expose_headers=["X-Content-SHA256", "Retry-After"],
+        expose_headers=["X-Content-SHA256", "Retry-After", "Content-Disposition"],
         max_age=600,
     )
     return api
+
+
+def _wire_simulator(api: FastAPI, app: App) -> None:
+    """The browser pays the simulator here, and the simulator's webhooks come back in-process."""
+    assert app.simulator is not None
+    api.include_router(app.simulator.checkout, prefix="/sim/razorpay", tags=["Razorpay simulator"])
+
+    async def deliver(body: bytes, signature: str, event_id: str) -> None:
+        try:
+            await webhooks.receive(app, body, signature, event_id)
+        except (SQLAlchemyError, OSError) as exc:
+            logger.warning("simulated webhook not stored (%s)", type(exc).__name__)
+
+    app.simulator.webhook_sink = deliver
 
 
 def _allowed_hosts(settings: Settings) -> list[str]:
@@ -98,24 +120,22 @@ def _allowed_hosts(settings: Settings) -> list[str]:
 
 
 async def _guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-    """Size limit, trace, request id and security headers for every response."""
-    request_id = acp.request_id()
+    """Size limit, trace and security headers for every response."""
     size = request.headers.get("content-length", "0")
+    path = request.url.path
+    ceiling = (
+        MAX_UPLOAD if path.startswith("/v1/console/cases/") and path.endswith("/fix") else MAX_BODY
+    )
     if "transfer-encoding" in request.headers:
-        # Without a declared size the limit below could not be enforced.
         response: Response = JSONResponse({"detail": "Send a Content-Length header"}, 411)
-    elif not size.isdigit() or int(size) > MAX_BODY:
+    elif not size.isdigit() or int(size) > ceiling:
         response = JSONResponse({"detail": "The request is too large"}, 413)
-    elif request.url.path.startswith(AGENT_PATHS) and (wait := _agent_wait(request)):
-        message = "Too many requests. Try again soon."
-        body = (
-            acp.error_body(429, "rate_limited", message)
-            if _is_acp(request)
-            else {"detail": message}
+    elif path.startswith("/mcp") and (wait := _agent_wait(request)):
+        response = JSONResponse(
+            {"detail": "Too many requests. Try again soon."}, 429, {"Retry-After": str(wait)}
         )
-        response = JSONResponse(body, 429, {"Retry-After": str(wait)})
-    elif request.method == "POST" and request.url.path.startswith(TRACED):
-        route = "/".join(request.url.path.split("/")[:3])
+    elif request.method == "POST" and path.startswith(TRACED):
+        route = "/".join(path.split("/")[:3])
         with tracer.start_as_current_span(
             f"{request.method} {route}", context=extract(request.headers)
         ) as span:
@@ -124,7 +144,6 @@ async def _guard(request: Request, call_next: Callable[[Request], Awaitable[Resp
     else:
         response = await call_next(request)
     response.headers.update(SECURITY_HEADERS)
-    response.headers["Request-Id"] = request_id
     return response
 
 
@@ -133,53 +152,38 @@ def _agent_wait(request: Request) -> int:
     return wait_for(request, "agent", per_minute=app.settings.agent_calls_per_minute)
 
 
-def _is_acp(request: Request) -> bool:
-    return request.url.path.startswith("/acp/")
-
-
 def _add_errors(api: FastAPI) -> None:
-    async def checkout_error(request: Request, exc: Exception) -> JSONResponse:
+    async def checkout_error(_: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, checkout.CheckoutError)
-        if _is_acp(request):
-            return acp.handle_error(exc)
         return JSONResponse({"detail": exc.message, "code": exc.code}, exc.status)
 
-    async def consent_error(_: Request, exc: Exception) -> JSONResponse:
-        return JSONResponse({"detail": str(exc)}, 409)
+    async def rejected(_: Request, exc: Exception) -> JSONResponse:
+        assert isinstance(exc, RazorpayRejected)
+        return JSONResponse({"detail": f"Razorpay refused: {exc}", "code": exc.code}, 402)
 
-    async def protocol_error(_: Request, exc: Exception) -> JSONResponse:
-        return acp.handle_error(exc)
+    async def idempotency(_: Request, exc: Exception) -> JSONResponse:
+        assert isinstance(exc, IdempotencyError)
+        return JSONResponse({"detail": exc.message, "code": exc.code}, exc.status)
 
-    async def invalid(request: Request, exc: Exception) -> JSONResponse:
+    async def invalid(_: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, RequestValidationError)
         first = exc.errors()[0]
         path = [str(part) for part in first["loc"] if part != "body"]
-        message = str(first["msg"])
-        if _is_acp(request):
-            param = "$" + "".join(f"[{p}]" if p.isdigit() else f".{p}" for p in path)
-            return JSONResponse(acp.error_body(400, "invalid", message, param), 400)
-        return JSONResponse({"detail": f"{'.'.join(path)}: {message}"}, 422)
+        return JSONResponse({"detail": f"{'.'.join(path)}: {first['msg']}"}, 422)
 
-    async def http_error(request: Request, exc: Exception) -> JSONResponse:
+    async def http_error(_: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, HTTPException)
-        if _is_acp(request):
-            code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "invalid")
-            body = acp.error_body(exc.status_code, code, str(exc.detail))
-            return JSONResponse(body, exc.status_code, exc.headers)
         return JSONResponse({"detail": exc.detail}, exc.status_code, exc.headers)
 
-    async def unavailable(request: Request, exc: Exception) -> JSONResponse:
+    async def unavailable(_: Request, exc: Exception) -> JSONResponse:
         logger.warning("request failed (%s)", type(exc).__name__)
-        if _is_acp(request):
-            return acp.handle_error(exc)
         return JSONResponse(
             {"detail": "This is busy right now. Try again."}, 503, {"Retry-After": "2"}
         )
 
     api.add_exception_handler(checkout.CheckoutError, checkout_error)
-    api.add_exception_handler(consent.ConsentError, consent_error)
-    api.add_exception_handler(acp.AcpError, protocol_error)
-    api.add_exception_handler(IdempotencyError, protocol_error)
+    api.add_exception_handler(RazorpayRejected, rejected)
+    api.add_exception_handler(IdempotencyError, idempotency)
     api.add_exception_handler(RequestValidationError, invalid)
     api.add_exception_handler(HTTPException, http_error)
     for kind in _ERRORS:

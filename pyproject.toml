@@ -25,6 +25,7 @@ dependencies = [
     "uvicorn>=0.34,<1",
     "webauthn>=2.5,<4",
     "tinytag>=2.1,<3",
+    "python-multipart>=0.0.20",
 ]
 
 [dependency-groups]
@@ -107,7 +108,8 @@ layers = [
     "packages.application",
     "packages.llm | packages.storage | packages.razorpay",
     "packages.domain",
-    "packages.listing | packages.inspection",
+    "packages.inspection",
+    "packages.listing",
     "packages.ledger",
 ]
 
@@ -126,5 +128,16 @@ allow_indirect_imports = false
 [[tool.importlinter.contracts]]
 name = "Product code never depends on the Razorpay simulator"
 type = "forbidden"
-source_modules = ["packages", "apps"]
-forbidden_modules = ["tools"]
+source_modules = [
+    "packages.domain",
+    "packages.listing",
+    "packages.inspection",
+    "packages.application",
+    "packages.storage",
+    "packages.llm",
+    "apps.api.routers",
+    "apps.worker",
+]
+forbidden_modules = ["packages.razorpay.simulator", "tools"]
+# Only the wiring picks the simulator, and only when no Razorpay test keys are set.
+ignore_imports = ["packages.application.app -> packages.razorpay.simulator"]

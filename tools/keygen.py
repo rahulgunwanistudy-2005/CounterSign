@@ -10,6 +10,6 @@ import secrets
 from packages.ledger.canonical import b64url_encode
 
 if __name__ == "__main__":
-    agent_keys = {secrets.token_hex(24): "Countersign demo shopper"}
+    agent_keys = {secrets.token_hex(24): "CounterSign buyer agent"}
     print(f"COUNTERSIGN_MASTER_SEED={b64url_encode(secrets.token_bytes(32))}")
     print(f"COUNTERSIGN_AGENT_KEYS={json.dumps(agent_keys, separators=(',', ':'))}")
