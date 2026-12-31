@@ -156,7 +156,7 @@ We found no tool that checks a delivered digital file against the listing's own 
 - Test mode and invented stores only. Route has been built and tested against the simulator, not yet against a real Razorpay test account.
 - Only countable promises are decided. Quality, "premium" or "beginner friendly" always go to a person.
 - Runtime comes from a video's own header, so a forged header is believed.
-- No model was used in the measured results. The model path is built and tested with fakes.
+- The measured results used fixed rules and no model. The live demo runs Groq's gpt-oss models to read notes and listings and to write explanations; code checks every proposal, and no model can authorise a refund.
 
 All of them: [LIMITATIONS.md](docs/LIMITATIONS.md).
 
@@ -164,6 +164,7 @@ All of them: [LIMITATIONS.md](docs/LIMITATIONS.md).
 
 Application code, prompts and design were written for this hackathon. The decision to pivot to this idea is recorded in [ADR 13](docs/adr/0013-the-listing-decides.md).
 
+- **Models:** OpenAI gpt-oss-20b and gpt-oss-120b (open-weight, Apache 2.0), served by Groq through its OpenAI-compatible API on the live demo.
 - **Backend:** FastAPI, Starlette, Uvicorn, Pydantic, SQLAlchemy, asyncpg, Alembic, httpx, MCP Python SDK, google-genai, cryptography, rfc8785, pypdf, ReportLab (test fixtures), TinyTag, python-multipart, OpenTelemetry.
 - **Website:** Next.js, React, noble-ed25519. Fonts: Anek Latin by Ek Type and IBM Plex Mono, both under the SIL Open Font License, packaged by Fontsource.
 - **Tests and tools:** pytest, Hypothesis, import-linter, mypy, Ruff, Playwright, axe-core, Vitest, ESLint, Prettier, TypeScript, openapi-typescript, uv, pnpm, Docker, PostgreSQL.
