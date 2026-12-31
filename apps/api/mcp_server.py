@@ -25,8 +25,8 @@ INSTRUCTIONS = (
     "CounterSign checks whether a digital product delivered by a creator's store matches the "
     "listing the buyer paid for. Read a listing's countable promises, report a problem with an "
     "order using the buyer's order link, and read the verdict. Refunds are decided by fixed "
-    "rules and paid in Razorpay test mode; nothing you write can set an amount. Creators can "
-    "check a listing against its file before publishing."
+    "rules and paid through Razorpay (test keys only); nothing you write can set an amount. "
+    "Creators can check a listing against its file before publishing."
 )
 
 
