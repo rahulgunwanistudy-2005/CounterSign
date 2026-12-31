@@ -2,7 +2,8 @@
 
 **When a buyer says a digital product is not as listed, CounterSign counts what was actually delivered, compares it with the listing as it was when she paid, and refunds from the creator's held payout only when the file falls short. Honest sales stay final.**
 
-- Live demo: being redeployed from this branch (see [Deployment](docs/DEPLOYMENT.md)). Everything below also runs on a laptop with no keys.
+- Live demo: https://countersign-web-vjz6.onrender.com (free hosting, so the first visit after a quiet spell can take a minute to wake). API: https://countersign-api-oblw.onrender.com/ready
+- Everything below also runs on a laptop with no keys.
 - Video: [docs/VIDEO.md](docs/VIDEO.md) holds the script. The link goes here once it is recorded.
 - Measured results: [evals/RESULTS.md](evals/RESULTS.md), every number written by `make evals`.
 - How it is built: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Threats: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). Limits: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).

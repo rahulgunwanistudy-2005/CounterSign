@@ -18,15 +18,15 @@ CounterSign decides reports on digital products sold through creator stores like
 - `make setup` installs. `make dev` migrates, seeds and runs everything locally with the Razorpay simulator. `make check` runs lint, types, tests and the site build. `make e2e` runs browser tests. `make evals` rewrites every published number.
 - The API reports process health at `/health` and checks the database at `/ready`. Deployment is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Decisions are in [docs/adr](docs/adr).
 
-## Status (Dec 29)
+## Status (Dec 31)
 
 - Built and checked on one laptop on branch `listing-decides`: engine, seven-agent case flow, Razorpay client and simulator, creator console, MCP, receipts, redesigned site, evals, docs.
-- Hosted: Render services `countersign-api` (suspended) and `countersign-web` (old build), Supabase project `countersign`. They deploy the default branch, so this branch must be merged first.
-- Waiting on Rahul: database password, master seed and agent key (`make keygen`), optionally Razorpay test keys and a Route linked account, optionally a model key (Groq, OpenRouter, Mistral or Gemini), the video recording, the Devpost submission.
-- Not yet run anywhere: real Razorpay test mode, a live model.
+- Hosted (Dec 31): site https://countersign-web-vjz6.onrender.com, API https://countersign-api-oblw.onrender.com (Render, Singapore, deploys `main`). Database: Supabase project `countersign` through the session pooler as role `countersign_app`. Model: Groq. Payments: Razorpay simulator until test keys are set.
+- Waiting on Rahul: Razorpay test keys (webhook URL `https://countersign-api-oblw.onrender.com/webhooks/razorpay`), the video recording, the Devpost submission.
+- Not yet run anywhere: real Razorpay test mode.
 
 ## Before submitting
 
-1. Merge to the default branch, deploy, run `make e2e` against the hosted site.
+1. Deployed and `make e2e` passes against the hosted site. Redo after the Razorpay keys go in.
 2. Record the video from [docs/VIDEO.md](docs/VIDEO.md).
 3. Paste [docs/DEVPOST.md](docs/DEVPOST.md) into Devpost with the live, repository and video links.

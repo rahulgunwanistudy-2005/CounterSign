@@ -14,6 +14,15 @@ Run `make keygen` once. It prints `COUNTERSIGN_MASTER_SEED` and `COUNTERSIGN_AGE
 2. Open **Connect**, choose **Session pooler**, and copy the URI (port 5432).
 3. Put your password in it, with special characters URL-encoded, and add `?sslmode=require`. This is `DATABASE_URL`.
 
+A role of its own is safer than `postgres`. As `postgres` in the SQL editor:
+
+```sql
+create role countersign_app with login password 'a-long-random-password' connection limit 20;
+grant create, connect on database postgres to countersign_app;
+```
+
+Through the session pooler its user name is `countersign_app.<project-ref>`. It needs no rights on `public`: the migrations create the `countersign` schema and keep their version table there.
+
 ## 2. Razorpay test mode (optional)
 
 Skip this to run on the simulator. Every page will then say "Razorpay simulator".
