@@ -38,7 +38,9 @@ class Settings(BaseSettings):
     razorpay_linked_account: str = Field("", validation_alias="RAZORPAY_LINKED_ACCOUNT")
 
     # One model provider, chosen in packages/llm/providers.py. Empty key and URL mean no model.
-    llm_api_key: str = Field("", validation_alias=AliasChoices("LLM_API_KEY", "GEMINI_API_KEY"))
+    llm_api_key: str = Field(
+        "", validation_alias=AliasChoices("LLM_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY")
+    )
     llm_provider: str = ""
     llm_base_url: str = ""
     llm_fast_model: str = ""

@@ -60,3 +60,8 @@ def test_the_demo_clock_scales_policy_time() -> None:
     fast = Settings(_env_file=None, seconds_per_policy_day=20)
     assert fast.scale(timedelta(days=7)) == timedelta(seconds=140)
     assert Settings(_env_file=None).scale(timedelta(days=7)) == timedelta(days=7)
+
+
+def test_a_groq_key_can_be_named_for_its_provider() -> None:
+    settings = Settings(_env_file=None, GROQ_API_KEY="gsk_example")
+    assert settings.llm_api_key == "gsk_example"
